@@ -27,40 +27,50 @@ svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:1.65;str
 #trails{z-index:20}
 main{flex:1;width:100%;display:grid;place-items:center;padding:clamp(32px,9svh,120px) 22px 24px;position:relative}
 .profile{width:min(100%,730px);min-width:0}
-/* The animated cutout rests on the bottom edge beside the music player. */
+/* Center the cutout in the right margin, level with Diavolo's clock. */
 #natsuki{
   --gutter:max(175px,50vw - 365px);
-  --size:min(calc(var(--gutter) - 10px),52svh,400px);
-  position:fixed;bottom:0;left:calc((var(--gutter) - var(--size)) / 2);
+  --size:min(calc(var(--gutter) - 26px),43svh,400px);
+  position:fixed;top:40svh;right:calc((var(--gutter) - var(--size)) / 2);
+  transform:translateY(-50%);
   width:var(--size);aspect-ratio:1;pointer-events:none;
 }
 #natsuki canvas{
   position:absolute;
+  mask-image:linear-gradient(#000 72%,#000c 82%,transparent 100%);
   filter:drop-shadow(0 6px 12px #41132e50);
 }
-#natsukiHead{position:absolute;inset:4% 11% 24%;border-radius:38%;pointer-events:auto}
+#natsukiHead{position:absolute;inset:4% 9% 18%;border-radius:38%;pointer-events:auto}
 #natsukiHead:disabled{pointer-events:none}
 #natsuki [role=status]{
-  position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) rotate(-2deg);
+  position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%) rotate(-2deg);
   font-size:clamp(13px,1.15vw,17px);font-weight:750;letter-spacing:-.025em;
-  white-space:nowrap;color:#7a2347;background:#fff2f7;border:2px solid #ffb4d1;
+  width:max-content;max-width:min(80vw,max(164px,var(--size)));text-align:center;text-wrap:balance;
+  color:#7a2347;background:#fff2f7;border:2px solid #ffb4d1;
   padding:.55em .95em;border-radius:1em;box-shadow:0 4px 0 #ba4976,0 7px 18px #41132e42;
-  opacity:0;transition:opacity .36s,translate .36s;
+  opacity:0;translate:0 7px;scale:.9;transform-origin:0 100%;
+  transition:opacity .16s ease-out,translate .22s var(--ease),scale .24s cubic-bezier(.2,.8,.32,1.35);
 }
 #natsuki [role=status]::after{
   content:"";position:absolute;left:54%;top:100%;width:1em;height:.85em;
   background:#fff2f7;clip-path:polygon(0 0,100% 0,25% 100%);
 }
-#natsuki.speaking [role=status]{opacity:1;transition:none}
-#natsuki [role=status]:empty{visibility:hidden}
-#natsuki:not(.speaking) [role=status]{translate:0 -6px}
+#natsuki.speaking [role=status]{opacity:1;translate:0 0;scale:1}
+@media(min-width:1000px){
+  #natsuki:not([hidden]) ~ .sticker{max-width:21svh}
+}
 @media(min-width:1000px) and (max-width:1080px){
   #natsuki:not([hidden]) + .profile{max-width:calc(100vw - 350px)}
 }
-/* Give the head its own space above the card on narrow screens. */
+/* On narrow screens she peeks over the right side of the card. */
 @media(max-width:999px){
-  main:has(#natsuki:not([hidden])){align-content:center;padding-top:calc(54px + env(safe-area-inset-top))}
-  #natsuki{position:relative;left:auto;--size:clamp(124px,calc(100svh - 684px),218px);margin-bottom:calc(var(--size) * -.09)}
+  main:has(#natsuki:not([hidden])){align-content:center;padding-top:calc(60px + env(safe-area-inset-top))}
+  #natsuki{
+    position:relative;inset:auto;transform:none;justify-self:end;
+    --size:clamp(124px,calc(100svh - 684px),218px);
+    margin:0 max(30px,50% - 325px) calc(var(--size) * -.09) 0;
+  }
+  #natsuki canvas{mask-image:none}
   #natsuki:not([hidden]) ~ .sticker{right:25px}
 }
 @media(min-width:866px) and (max-width:999px){
@@ -69,13 +79,14 @@ main{flex:1;width:100%;display:grid;place-items:center;padding:clamp(32px,9svh,1
 }
 @media(max-width:535px){
   main:has(#natsuki:not([hidden])){padding-bottom:74px}
+  #natsuki{margin-right:max(24px,50% - 185px)}
   #natsuki:not([hidden]) + .profile header{padding-bottom:16px}
   #natsuki:not([hidden]) + .profile .socials{padding-block:15px}
   #natsuki:not([hidden]) + .profile footer{gap:8px}
   body:has(#natsuki:not([hidden])) .player{margin-bottom:max(16px,env(safe-area-inset-bottom))}
 }
 main[data-view=scene] #natsuki{
-  position:relative;left:auto;--size:min(82vw,58svh,450px);margin:56px auto 0;
+  position:relative;inset:auto;transform:none;justify-self:center;--size:min(82vw,58svh,450px);margin:56px auto 0;
 }
 main[data-view=scene] #natsuki canvas{
   mask-image:linear-gradient(black 78%,transparent);
@@ -299,4 +310,7 @@ h2{margin:0;letter-spacing:-.05em;font-size:1.4rem}
  header{padding-bottom:22px}
  .player{margin-bottom:18px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  #natsuki [role=status]{transition:opacity .16s ease-out!important;translate:none;scale:1}
+}

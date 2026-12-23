@@ -11,9 +11,10 @@
 <link rel="preload" href="natsuki-dunk.png" as="image">
 <link rel="preload" href="diavolo-profile.png" as="image" fetchpriority="low">
 <link rel="preload" href="time-skip.webp" as="image">
-<link rel="stylesheet" href="style.css?v=natsuki1">
-<link rel="stylesheet" href="diavolo.css?v=alpha1">
-<script src="ramen.js?v=natsuki1" defer></script>
+<link rel="preload" href="natsuki-idle.webp?v=2" as="image">
+<link rel="stylesheet" href="style.css?v=natsuki2">
+<link rel="stylesheet" href="diavolo.css?v=natsuki2">
+<script src="ramen.js?v=natsuki2" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -52,8 +53,8 @@
 <div id="petalField" aria-hidden="true"></div>
 <main>
   <div id="natsuki">
-    <canvas width="368" height="368" aria-hidden="true"></canvas>
-    <button id="natsukiHead" aria-label="Tap Natsuki’s head" aria-pressed="false" disabled></button>
+    <canvas width="360" height="360" aria-hidden="true"></canvas>
+    <button id="natsukiHead" aria-label="Tap Natsuki’s head" disabled></button>
     <span role="status"></span>
   </div>
   <div class="profile">
@@ -140,7 +141,6 @@
       <div class="boss" role="img" aria-label="Diavolo"></div>
     </div>
   </figure>
-  <button id="skip">Skip</button>
   <canvas id="timeskip" aria-hidden="true" width="960" height="540" hidden></canvas>
   <canvas id="timeErase" aria-hidden="true" width="1280" height="720" hidden></canvas>
 </dialog>

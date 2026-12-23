@@ -127,13 +127,11 @@ body:has(#reaction[open]) {overflow:hidden}
 #reaction[open] {display:grid;place-items:center}
 #reaction::backdrop {background:#20081baf;transition:background .7s ease}
 #reaction:is([data-stage=shift],[data-stage=diavolo],[data-stage=erase])::backdrop {background:#0d0914c9}
-#reaction .close,#skip {position:absolute;z-index:3;transition:opacity .24s;background:#28142699}
-#reaction .close {top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right))}
-#skip {
-  bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-  font-size:.84rem;border:1px solid #ffead444;border-radius:24px;padding:9px 22px;
+#reaction .close {
+  position:absolute;z-index:3;transition:opacity .24s;background:#28142699;
+  top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));
 }
-#skip:hover,#reaction .close:hover {background:#623151}
+#reaction .close:hover {background:#623151}
 #reaction figure {
   width:var(--size); height:var(--size); position:relative; margin:0; top:18px;
   --gif-height:min(416px,var(--size));
@@ -143,7 +141,14 @@ body:has(#reaction[open]) {overflow:hidden}
   position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);
   width:min(96vw,680px);text-wrap:balance;transition:opacity .32s, color .5s;
 }
-#reaction[data-stage=natsuki] #reactionCaption {bottom:calc(50% + var(--gif-height)/2 + 10px)}
+#reaction[data-stage=natsuki] #reactionCaption {
+  bottom:calc(50% + var(--gif-height)/2 + 10px);
+  animation:captionPop .23s var(--ease);
+}
+@keyframes captionPop {
+  from {opacity:0;transform:translate(-50%,7px) scale(.94)}
+  to {opacity:1;transform:translateX(-50%)}
+}
 #reactionGif {
   position:absolute;left:50%;top:50%;height:var(--gif-height);width:auto;transform:translate(-50%,-50%);
   filter:drop-shadow(0 12px 18px #2d092955);transition:opacity .42s,transform .5s var(--ease);
@@ -189,7 +194,7 @@ body:has(#reaction[open]) {overflow:hidden}
   transform:translate(-50%,6%) scale(.92);transition:transform 1.55s var(--ease);
 }
 :is([data-stage=diavolo],[data-stage=erase]) .boss {transform:translate(-50%,0)}
-#reaction:is([data-stage=erase],[data-stage=reveal]) :is(.close,#skip) {opacity:0;pointer-events:none}
+#reaction:is([data-stage=erase],[data-stage=reveal]) .close {opacity:0;pointer-events:none}
 #reaction[data-stage=reveal] figure {visibility:hidden}
 #reaction[data-stage=reveal]::backdrop {background:transparent;backdrop-filter:none;transition:none}
 #timeskip,#timeErase {
@@ -197,12 +202,13 @@ body:has(#reaction[open]) {overflow:hidden}
   pointer-events:none; z-index:5;
 }
 #timeskip {opacity:.96}
+@keyframes captionFade {from {opacity:0} to {opacity:1}}
 @media(prefers-reduced-motion:reduce) {
   #timeskip {display:none}
+  #reaction[data-stage=natsuki] #reactionCaption {animation:captionFade .18s ease-out!important}
   #reaction #reactionGif,#reaction .diavolo-scene,#reaction #reactionCaption,#reaction::backdrop {transition:opacity .26s,background .32s!important}
 }
 @media(max-height:440px) {
   #reaction {--size:min(74svh,80vw)}
   #reactionCaption {font-size:1rem;width:78vw}
-  #skip {left:auto;right:15px;transform:none;bottom:10px}
 }

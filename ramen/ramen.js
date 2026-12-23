@@ -39,7 +39,7 @@ function prepareSong(){
     return URL.createObjectURL(blob);
   }).catch(()=>{songBuffer=null;return songFile});
   songBuffer.then(url=>{
-    // A fast Skip can already have started the direct file. Never restart it.
+    // The direct file may already be playing. Never restart it.
     if(audio!==next&&next.src!==url)next.src=url;
   });
 }
@@ -95,7 +95,7 @@ async function commitSeek(){
   const target=+seek.value;
   const request=pendingSeek={position:target,waiting:false};
   reflectTime();
-  // If Skip beat the download and the server has no byte ranges, use
+  // If the transition beat the download and the server has no byte ranges, use
   // the completed file at the requested position, preserving pause state.
   const ranges=audio.seekable;
   if(audio===diavoloTrack.audio&&songBuffer&&audio.src===songFile&&
@@ -347,9 +347,8 @@ $('#head').onclick=()=>{
   if(!scene||reaction.dataset.stage!=='natsuki')return;
   soundtrack.currentTime=cut;
   scene.start=performance.now()-cut*1000;
-  $('#skip').focus({preventScroll:true});
+  reaction.querySelector('.close').focus({preventScroll:true});
 };
-$('#skip').onclick=()=>finishScene();
 reaction.onclose=()=>{
   if(reaction.open)return;
   club.removeAttribute('aria-expanded');
@@ -413,69 +412,82 @@ addEventListener('keydown',e=>{
   if(e.key===' '&&e.target===document.body){e.preventDefault();togglePlay()}
 });
 
-// Each transparent sheet has eight columns. The first 17 angry frames are
-// the original 30 fps red flash and tilt. Play them only on a new head tap.
+// The 30 fps clip changes expression at frame 119. The red flash belongs
+// to the first frame of the reaction, never to the repeating idle motion.
 function setupNatsuki(){
   const figure=$('#natsuki'),head=$('#natsukiHead'),speech=$('#natsuki [role=status]');
   const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d');
   const idle=new Image(),mad=new Image();
-  const flash=17,frames=56,frameMs=1000/15;
-  let angry=false,started=0,tick,fade;
-  function draw(restart=false){
-    clearTimeout(tick);
-    if(!figure.isConnected||figure.hidden||document.hidden)return;
-    const sheet=angry?mad:idle;
-    if(!sheet.naturalWidth||!sheet.complete)return;
-    let frame=angry?flash:0;
-    const animate=enabled&&!reduce;
-    let delay;
-    if(animate){
-      const elapsed=restart?0:performance.now()-started;
-      const intro=frame*frameMs/2;
-      const inFlash=elapsed<intro;
-      const interval=inFlash?frameMs/2:frameMs;
-      const time=inFlash?elapsed:elapsed-intro;
-      const step=Math.floor(time/interval);
-      if(inFlash){
-        frame=step;
-      }else{
-        // Reverse at each end to join the clip without a jump in the hair or eyes.
-        const last=frames-1-frame;
-        frame+=last-Math.abs(step%(2*last)-last);
-      }
-      delay=interval-time%interval;
+  const columns=11,size=canvas.width,fps=30,madFrames=96;
+  // Reverse between the two settled poses to avoid the cut at the loop seam.
+  const first=3,last=117,range=last-first;
+  let started=performance.now(),angry=false,raf,previous;
+  function paint(sheet,index){
+    ctx.drawImage(sheet,index%columns*size,Math.floor(index/columns)*size,size,size,0,0,size,size);
+  }
+  function reset(now){
+    angry=false;
+    started=now;
+    previous=undefined;
+    figure.classList.remove('speaking');
+    speech.textContent='';
+  }
+  function draw(){
+    const now=performance.now();
+    let step=Math.floor((now-started)*fps/1000);
+    if(angry&&step>=madFrames){
+      reset(now);
+      step=0;
     }
-    const size=canvas.width;
-    ctx.clearRect(0,0,size,size);
-    ctx.drawImage(sheet,frame%8*size,Math.floor(frame/8)*size,size,size,0,0,size,size);
-    // Start the clock after the first draw, even on a slow decode.
-    if(restart)started=performance.now();
-    if(animate)tick=setTimeout(draw,Math.ceil(delay));
+    if(step!==previous){
+      previous=step;
+      ctx.clearRect(0,0,size,size);
+      if(!angry){
+        paint(idle,last-Math.abs(step%(2*range)-range));
+      }else{
+        // Settle back into the first idle pose over the last 0.2 seconds.
+        const blend=Math.max(0,1-(madFrames-step)/6);
+        if(step>=madFrames-6)figure.classList.remove('speaking');
+        ctx.save();
+        ctx.globalAlpha=1-blend;
+        paint(mad,step);
+        if(blend){
+          ctx.globalCompositeOperation='lighter';
+          ctx.globalAlpha=blend;
+          paint(idle,first);
+        }
+        ctx.restore();
+      }
+    }
+    if(enabled||angry)raf=requestAnimationFrame(draw);
   }
-  function setMood(next){
-    clearTimeout(fade);
-    angry=next;
-    draw(true);
-    head.setAttribute('aria-pressed',String(angry));
-    figure.classList.toggle('speaking',angry);
-    speech.textContent=angry?"Don't touch me loser":'';
-    if(angry)fade=setTimeout(()=>figure.classList.remove('speaking'),3000);
-  }
-  head.onclick=()=>setMood(!angry);
   function refreshFigure(){
+    cancelAnimationFrame(raf);
     figure.hidden=crimson||!$('.listening').hidden;
-    head.disabled=!(idle.complete&&idle.naturalWidth&&mad.complete&&mad.naturalWidth);
-    if(figure.hidden&&angry)setMood(false);
-    else draw();
+    if(figure.hidden||document.hidden){
+      reset(performance.now());
+      return;
+    }
+    if(!idle.complete||!idle.naturalWidth)return;
+    head.disabled=!mad.complete||!mad.naturalWidth;
+    draw();
   }
+  head.onclick=()=>{
+    if(angry)return;
+    angry=true;
+    previous=undefined;
+    started=performance.now();
+    speech.textContent="Don't touch me loser";
+    figure.classList.add('speaking');
+    refreshFigure();
+  };
   idle.onload=mad.onload=refreshFigure;
-  idle.onerror=mad.onerror=()=>{clearTimeout(tick);figure.remove()};
-  idle.src='natsuki-idle.webp';
-  mad.src='natsuki-mad.webp';
+  idle.onerror=()=>{cancelAnimationFrame(raf);figure.remove()};
+  idle.src='natsuki-idle.webp?v=2';
+  mad.src='natsuki-mad.webp?v=2';
   mad.decode?.().catch(()=>{});
   return refreshFigure;
 }
-const refreshNatsuki=setupNatsuki();
 
 // Pointer and heart effects.
 // Stars are painted once. Each petal has a compositor-friendly transform track.
@@ -485,6 +497,7 @@ let w=0,h=0,wisps=[],last=0,loopId=0;
 const settings=['petals','stars','trail','showSticker'];
 // Start both themes with motion on. Changes in fx apply until the next page load.
 let enabled=true;
+const refreshNatsuki=setupNatsuki();
 const petalSpeed=$('#petalSpeed'),petalToggle=$('#petals');
 const flakes=[],glints=[];
 petalSpeed.value='1.65'; // Fast
