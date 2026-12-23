@@ -197,9 +197,6 @@ body:has(#reaction[open]) {overflow:hidden}
   pointer-events:none; z-index:5;
 }
 #timeskip {opacity:.96}
-#timeErase {object-fit:fill;opacity:0;background:transparent}
-#timeErase.key-green {filter:url(#key-green)}
-#reaction:is([data-stage=erase],[data-stage=reveal]) #timeErase {opacity:1}
 @media(prefers-reduced-motion:reduce) {
   #timeskip {display:none}
   #reaction #reactionGif,#reaction .diavolo-scene,#reaction #reactionCaption,#reaction::backdrop {transition:opacity .26s,background .32s!important}

@@ -217,10 +217,9 @@ function setProfile(active){
 // Two GIF loops, then Diavolo at 4.270 s. Retain 70% of the previous
 // 4.260 s hold. The new audio mix has the voice at 6.562 s and VFX at 7.252 s.
 const cut=2*16*.12, entrance=cut+.43, erase=entrance+4.26*.70;
-const frameDuration=1001/24000,impact=11*frameDuration,clipLength=20*frameDuration;
+const frameDuration=1001/24000,impactFrame=11,impact=impactFrame*frameDuration;
 let scene=null;
 
-// Only the initial, separate Natsuki time skip uses the sprite sheet.
 const skipCanvas=$('#timeskip'),skipCtx=skipCanvas.getContext('2d'),skipSheet=new Image();
 skipSheet.src='time-skip.webp';
 skipSheet.decode?.().catch(()=>{});
@@ -237,28 +236,27 @@ function drawSkip(frame){
   scene.skipFrame=frame;
 }
 
-// Let the browser play the complete 720p video at its encoded frame rate.
-// Its sound is in the shared mix so volume, mute and the voice stay in sync.
-const eraseVideo=$('#timeErase');
-eraseVideo.muted=true;
-function useMp4(){
-  eraseVideo.classList.add('key-green');
-  eraseVideo.src='time-erase.mp4';
+// iOS can bypass SVG filters on video. The wipe uses 20 transparent
+// 720p frames decoded during the lead-in, with no live chroma key.
+const eraseCanvas=$('#timeErase'),eraseCtx=eraseCanvas.getContext('2d');
+function loadEraseFrame(_,index){
+  const image=new Image();
+  image.src='time-erase/'+index+'.webp';
+  image.decode?.().catch(()=>{});
+  return image;
 }
-function playErase(){
-  const current=scene;
-  current.wiping=true;
-  eraseVideo.play()?.catch(error=>{
-    if(scene!==current||error.name==='AbortError')return;
-    if(!eraseVideo.classList.contains('key-green')){
-      useMp4();
-      playErase();
-    }else current.manualVideo=true;
-  });
+function drawErase(frame){
+  if(scene.eraseFrame===frame)return;
+  const image=scene.eraseFrames[frame];
+  if(!image.complete||!image.naturalWidth){
+    eraseCanvas.hidden=true;
+    return;
+  }
+  eraseCtx.clearRect(0,0,eraseCanvas.width,eraseCanvas.height);
+  eraseCtx.drawImage(image,0,0);
+  eraseCanvas.hidden=false;
+  scene.eraseFrame=frame;
 }
-if(eraseVideo.canPlayType('video/webm; codecs="vp9"')&&!/Apple/.test(navigator.vendor)){
-  eraseVideo.src='time-erase.webm';
-}else useMp4();
 
 function updateScene(now){
   if(!scene||!reaction.open)return;
@@ -271,29 +269,17 @@ function updateScene(now){
     soundtrack.pause();
   }
   let stage=t<cut?'natsuki':t<entrance?'shift':'diavolo';
-  if(t>=erase||scene.wiping){
-    if(!scene.wiping){
-      reaction.dataset.stage='erase';
-      playErase();
-    }
-    // Frame 12 is opaque across the entire viewport. Use the video's clock
-    // so decoder startup time cannot cut off either half of the wipe.
-    const elapsed=t-erase;
-    const videoTime=scene.manualVideo?elapsed:eraseVideo.currentTime;
-    if(eraseVideo.ended||videoTime>=clipLength||elapsed>clipLength+1){
+  if(t>=erase){
+    // Use the same clock as the soundtrack. Swap profiles under the opaque
+    // frame even if a slow device skipped over it between animation ticks.
+    let frame=Math.floor((t-erase)/frameDuration);
+    if(frame>=scene.eraseFrames.length){
       finishScene(true);
       return;
     }
-    // Some mobile power-saving modes reject even muted, inline playback.
-    // Advance the actual MP4 in that case instead of leaving a frozen poster.
-    if(scene.manualVideo&&!eraseVideo.seeking&&eraseVideo.readyState>=1){
-      const index=Math.floor(elapsed/frameDuration);
-      if(scene.lastIndex!==index){
-        eraseVideo.currentTime=(index+.5)*frameDuration;
-        scene.lastIndex=index;
-      }
-    }
-    stage=crimson||videoTime>=impact-.001?'reveal':'erase';
+    if(!crimson&&frame>=impactFrame)frame=impactFrame;
+    drawErase(frame);
+    stage=frame>=impactFrame?'reveal':'erase';
   }
   if(reaction.dataset.stage!==stage){
     reaction.dataset.stage=stage;
@@ -320,8 +306,7 @@ function stopScene(keepTail=false){
   audio.volume=+volume.value/100;
   reactionGif.removeAttribute('src');
   skipCanvas.hidden=true;
-  eraseVideo.pause();
-  if(eraseVideo.currentTime)eraseVideo.currentTime=0;
+  eraseCanvas.hidden=true;
   reaction.removeAttribute('data-stage');
   caption.textContent=warning;
 }
@@ -341,7 +326,10 @@ club.onclick=()=>{
   reactionGif.src='natsuki-reaction.gif';
   reaction.showModal();
   const now=performance.now();
-  const current=scene={start:now,progress:now,time:0};
+  // Load the wipe only on activation and release the frames with the scene.
+  const current=scene={start:now,progress:now,time:0,
+    eraseFrames:Array.from({length:20},loadEraseFrame)
+  };
   // Prepare the second player on the original tap for mobile browsers.
   const next=diavoloTrack.audio;
   prepareSong();
