@@ -185,6 +185,7 @@ function setProfile(active){
   crimson=active;
   switchTrack(active?diavoloTrack:natsukiTrack);
   document.body.classList.toggle('crimson',active);
+  refresh();
   document.title=active?'ramen ✦':'ramen ♡';
   $('meta[name=theme-color]').content=active?'#300b2c':'#54283f';
   $('link[rel=icon]').href=active?'clock.svg':'logo.png';
@@ -428,41 +429,93 @@ const sky=$('#ambience'),field=$('#petalField'),front=$('#trails');
 const bg=sky.getContext('2d'),fg=front.getContext('2d');
 let w=0,h=0,wisps=[],last=0,loopId=0;
 const settings=['petals','stars','trail','showSticker'];
-let enabled=read('enabled',true);
+// Start both themes with motion on. Changes in fx apply until the next page load.
+let enabled=true;
 const petalSpeed=$('#petalSpeed'),petalToggle=$('#petals');
 const flakes=[],glints=[];
-petalSpeed.value=String(read('petalSpeed',reduce?0:1));
+petalSpeed.value='1.65'; // Fast
 petalSpeed.onchange=()=>{
-  save('petalSpeed',+petalSpeed.value);
   enabled=petalToggle.checked=true;
-  save('petals',true);
   refresh();
 };
 for(const opt of settings){
   const input=$('#'+opt);
-  input.checked=read(opt,opt!=='trail'||!reduce);
+  const remember=opt==='stars'||opt==='showSticker';
+  input.checked=remember?read(opt,true):true;
   input.onchange=()=>{
-    save(opt,input.checked);
+    if(remember)save(opt,input.checked);
     if(opt!=='showSticker'&&input.checked)enabled=true;
     refresh();
   };
 }
+// Build the large background clock once. Keep the entrance clock and favicon static assets.
+function createBackgroundClock(){
+  const backdrop=$('.sky');
+  const numerals=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  const hours=numerals.map((numeral,i)=>`
+    <g transform="rotate(${i*30} 300 300)">
+      <path d="M300 20v12M298 20l2-7 2 7Z" stroke-width="2"/>
+      <path d="M300 33l4 6-4 6-4-6Z" fill="#fff1bd"/>
+      <path d="M300 82l2 10-2 12-2-12Z"/>
+      <text x="300" y="71" fill="#ffdfa6" stroke="none">${numeral}</text>
+    </g>`).join('');
+  const rings=[[290,.8],[283,2],[253,.8],[220,1.7],[211,.6],[165,.7]]
+    .map(([r,line])=>`<circle cx="300" cy="300" r="${r}" stroke-width="${line}"/>`).join('');
+  backdrop.insertAdjacentHTML('beforeend',`
+    <style>
+      .crimson .sky::before{content:none}
+      #backgroundClock{
+        display:none;position:absolute;width:max(41rem,67vw);height:auto;aspect-ratio:1;
+        top:-25%;right:-19%;opacity:.16;transform:rotate(12deg);
+        mask-image:linear-gradient(215deg,#000 25%,#0009 60%,transparent 90%);
+        stroke:#ffd18a;stroke-width:1;stroke-linejoin:miter;stroke-linecap:butt;
+      }
+      .crimson #backgroundClock{display:block}
+      #backgroundClock .hand{transform-box:view-box;transform-origin:50% 50%}
+    </style>
+    <svg id="backgroundClock" viewBox="0 0 600 600" aria-hidden="true">
+      <defs>
+        <linearGradient id="handGold" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#ffaf5f"/><stop offset=".45" stop-color="#ffe6b4"/><stop offset="1" stop-color="#ff8c90"/>
+        </linearGradient>
+      </defs>
+      ${rings}
+      <circle cx="300" cy="300" r="272" pathLength="1200" stroke-dasharray="1.3 18.7" stroke-width="9"/>
+      <g font-family="Georgia,serif" font-size="23" text-anchor="middle">${hours}</g>
+      <g fill="url(#handGold)" stroke="none">
+        <g class="hand long"><path d="M300 88l6 77-4 17v155l-2 16-2-16V182l-4-17Z" transform="rotate(53 300 300)"/></g>
+        <g class="hand short"><path d="M300 149l8 30-5 27v120l-3 24-3-24V206l-5-27Z" transform="rotate(-55 300 300)"/></g>
+        <circle cx="300" cy="300" r="8"/>
+      </g>
+      <circle cx="300" cy="300" r="15"/>
+    </svg>`);
+  // With the shared Fast multiplier, one turn takes 10 seconds and 120 seconds.
+  return $$('#backgroundClock .hand').map(hand=>hand.animate?.(
+    [{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],
+    {duration:16500*(hand.classList.contains('short')?12:1),iterations:Infinity,easing:'linear'}
+  ));
+}
+let clockHands;
+function setMotionRate(motion,rate){
+  if(!motion)return;
+  if(!rate){motion.pause();return}
+  if(motion.updatePlaybackRate)motion.updatePlaybackRate(rate);
+  else motion.playbackRate=rate;
+  if(motion.playState!=='running')motion.play();
+}
 function refresh(){
   $('#effects').setAttribute('aria-pressed',String(enabled));
   $('.sticker').hidden=!$('#showSticker').checked;
-  save('enabled',enabled);
   sky.hidden=!enabled||!$('#stars').checked;
   for(const dot of glints)dot.hidden=sky.hidden;
-  const rate=Number(petalSpeed.value);
+  const visible=enabled&&petalToggle.checked;
+  const rate=visible&&!document.hidden?Number(petalSpeed.value):0;
   for(const {node,motion} of flakes){
-    node.hidden=!enabled||!petalToggle.checked;
-    if(!motion)continue;
-    if(node.hidden||!rate||document.hidden)motion.pause();
-    else{
-      motion.updatePlaybackRate(rate);
-      if(motion.playState!=='running')motion.play();
-    }
+    node.hidden=!visible;
+    setMotionRate(motion,rate);
   }
+  if(crimson&&!clockHands)clockHands=createBackgroundClock();
+  for(const hand of clockHands||[])setMotionRate(hand,crimson?rate:0);
   if(!enabled||!$('#trail').checked){
     wisps=wisps.filter(p=>p.heart);
     if(!wisps.length)fg.clearRect(0,0,w,h);
