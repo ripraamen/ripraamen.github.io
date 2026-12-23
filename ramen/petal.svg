@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="0.28" x2="1" y2="0.74">
+      <stop stop-color="#ff75aa"/><stop offset=".58" stop-color="#ffc6de"/><stop offset="1" stop-color="#fff6fa"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#silk)" d="M1 16C12 2 35-4 47 9Q45 13 40 15Q45 16 47 20C39 36 16 31 1 16Z"/>
+  <path fill="#fff" opacity=".2" d="M2 16Q20 13 40 15Q45 16 47 20C36 22 25 18 2 16Z"/>
+</svg>

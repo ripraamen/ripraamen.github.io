@@ -1,0 +1,211 @@
+/* The second profile shares the account links and music controls. */
+body.crimson {
+  --muted:#ffe2c2; --line:#f5c38452; --pink:#ffcf86; color:#fff5ec;
+}
+.crimson .sky {
+  background:
+    radial-gradient(ellipse 68% 84% at 3% 9%,#be143cc9 0%,#85123475 50%,transparent 85%),
+    radial-gradient(ellipse 55% 74% at 88% 29%,#631eb1a8,#4113665e 54%,transparent 88%),
+    radial-gradient(ellipse 76% 48% at 50% 107%,#090518,transparent),
+    linear-gradient(134deg,#460820,#360c2a 42%,#200f39 77%,#130c26);
+}
+.crimson .sky:before {
+  content:""; position:absolute; width:max(41rem,67vw); aspect-ratio:1;
+  top:-25%; right:-19%; opacity:.16; transform:rotate(12deg);
+  background:url(clock.svg) center / contain no-repeat;
+  mask-image:linear-gradient(215deg,#000 25%,#0009 60%,transparent 90%);
+}
+.crimson #petalField i:not(.twinkle) {background-image:url(shard.svg)}
+.crimson #petalField i:nth-child(3n):not(.twinkle) {filter:hue-rotate(-51deg) saturate(2)}
+.crimson #petalField .twinkle {background:#ffdf9c}
+.crimson .card {
+  background:
+    radial-gradient(82% 113% at 10% -18%,#eb385b4a,transparent 70%) padding-box,
+    linear-gradient(125deg,#60102afa,#401027f5 42%,#270f36f5 79%,#211135f5) padding-box,
+    linear-gradient(134deg,#ffd784df,#ffa3737a 39%,#ca8fe880 72%,#ffdb99da) border-box;
+  box-shadow:0 22px 90px -15px #120019bf,inset 0 1px 0 #ffedc029;
+}
+.crimson .card:before,.crimson .card:after {border-color:#ffdc82}
+.crimson #portrait {
+  background:#200719; border-color:#ffca8399;
+  box-shadow:0 8px 25px #17000e66, 0 0 30px #fb467650;
+}
+.crimson #portrait:before {
+  background:conic-gradient(from 18deg,#ffbd66,transparent 61deg,#ff9e51 152deg,#ffedb2 195deg,transparent 249deg,#ffbd66 344deg);
+}
+.crimson #portrait:after {
+  content:""; position:absolute; inset:-10px; border-radius:50%;
+  background:repeating-conic-gradient(#ffd78d9c 0deg 1deg,transparent 1deg 6deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2.5px));
+}
+.crimson .glint {filter:drop-shadow(0 0 5px #ffbc73)}
+.crimson .glint:before,.crimson .equalizer i {background:#ffdd96}
+.crimson h1 {
+  background-image:linear-gradient(120deg,#fff8e1 10%,#ffe4a3 42%,#ffa469 100%);
+  filter:drop-shadow(0 3px 15px #ffa65d3d);
+}
+.crimson #heart {transform:rotate(10deg); filter:drop-shadow(0 0 5px #bffa819c)}
+.crimson #heart svg {width:62%;height:auto}
+.crimson :is(.online,.outside,.account,.go,.artist,.timeline,#club) {color:#f4d9ca}
+.crimson :is(.square,.socials .square,#club b,.quote,#repeat[aria-pressed=true]) {color:#ffdfa2}
+.crimson .tools button[aria-pressed=false] {color:#ffe1b777}
+.crimson .quote {color:#e6c7c0}
+.crimson .badge {background:linear-gradient(140deg,#cd153e,#690b29);border-color:#ff7c8787}
+.crimson .featured a+a .badge {background:linear-gradient(140deg,#723ab7,#3b1f64);border-color:#df9bff70}
+.crimson .featured a {background-image:linear-gradient(130deg,#ffdfbf12,#17052624)}
+.crimson :is(.featured a,.square):hover {border-color:#ffcc8ab3;background-color:#ffb46b19;box-shadow:0 5px 22px #12001144}
+.crimson .socials svg {filter:drop-shadow(0 0 7px #ffc16f47)}
+.crimson footer {border-color:#ffd68233}
+.crimson :is(.player,#panel) {
+  background:linear-gradient(120deg,#510f26f7,#2b1037fc 72%,#281544f7) padding-box,
+             linear-gradient(135deg,#ffd395b0,#ad639168,#ffd18a80) border-box;
+}
+/* Anchor each cutout at the hand resting on the player rim. */
+.player {position:relative;--seat-width:clamp(50px,6.8svh,65px)}
+.player::after {
+  content:"";position:absolute;top:-1px;left:0;z-index:1;pointer-events:none;
+  width:calc(var(--seat-width) * 1.08);aspect-ratio:288 / 343;
+  transform:translate(-27%,-79.5%);
+  background:
+    url(natsuki-seated.webp) center / contain no-repeat,
+    radial-gradient(ellipse 22% 3% at 54% 80%,#331220ad,transparent);
+  filter:drop-shadow(0 2px 2px #15061966);
+}
+.crimson .player::after {
+  width:var(--seat-width);aspect-ratio:225 / 321;
+  transform:translate(-27%,-71.5%);
+  background:
+    url(diavolo-seated.webp) center / contain no-repeat,
+    radial-gradient(ellipse 28% 3.5% at 59% 72%,#160619bd,transparent);
+}
+@media(max-width:670px) {
+  .player {--seat-width:46px}
+  .player::after {left:2px}
+}
+@media(min-width:866px) and (max-height:820px) {
+  .player {--seat-width:46px}
+  .player::after {left:5px}
+}
+.crimson #petalSpeed {background:#36102f}
+.crimson #shareBox button,.crimson #options input:checked {color:#300e20;background:#ffc581}
+.crimson #play {border-color:#ffdb969e;color:#ffe7bc}
+.crimson #seek {
+  --thumb:#ffde9f;--bar:linear-gradient(to right,#fff5d9,#ffb35a) no-repeat 0 center/var(--fill) 4px,linear-gradient(#fff3fa42,#fff3fa42) no-repeat center/100% 4px;
+}
+.crimson #vol {--bar:linear-gradient(90deg,#fff 0%,#ffc78a 49%,#f7436a 100%)}
+.crimson .vinyl {box-shadow:0 0 0 1px #ffdb8591,0 0 0 12px #ffc88a21,0 0 68px #c7225859}
+
+/* Independent windows onto the transparent sheet of profile illustrations. */
+.crimson .avatar {
+  background:#07050a url(diavolo-profile.png) 4.12% 3.33% / 222.34% 222.34% no-repeat;
+}
+.crimson .chibi {
+  aspect-ratio:448/574;
+  background:url(diavolo-profile.png) 87% 3.23% / 279.91% 218.47% no-repeat;
+}
+.crimson .sticker svg {color:#ffdb8b;filter:drop-shadow(0 0 6px #ff985e)}
+.diavolo-icon {
+  width:38px;aspect-ratio:1;border-radius:100%;
+  background:#280a1b url(diavolo-profile.png) 3.18% 96.4% / 212.54% 212.54% no-repeat;
+  box-shadow:0 0 0 1px #ffd58e98,0 0 12px #f02b5147;
+  transition:transform .35s var(--ease);
+}
+#club:hover .diavolo-icon {transform:rotate(-9deg) scale(1.11)}
+@media(max-width:535px) {
+  .diavolo-icon {width:33px}
+  .crimson .sticker {width:55px}
+  .crimson #heart svg {width:73%}
+}
+
+/* Only the clock and transparent characters sit over the blurred page. */
+body:has(#reaction[open]) {overflow:hidden}
+#reaction {
+  --size:min(578px,98vw,calc(100svh - 148px));
+  position:fixed; inset:0; padding:0; margin:0; max-width:none; max-height:none;
+  width:100%; height:100%; border-radius:0; background:transparent; overflow:hidden;
+}
+#reaction[open] {display:grid;place-items:center}
+#reaction::backdrop {background:#20081baf;transition:background .7s ease}
+#reaction:is([data-stage=shift],[data-stage=diavolo],[data-stage=erase])::backdrop {background:#0d0914c9}
+#reaction .close,#skip {position:absolute;z-index:3;transition:opacity .24s;background:#28142699}
+#reaction .close {top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right))}
+#skip {
+  bottom:max(13px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  font-size:.84rem;border:1px solid #ffead444;border-radius:24px;padding:9px 22px;
+}
+#skip:hover,#reaction .close:hover {background:#623151}
+#reaction figure {
+  width:var(--size); height:var(--size); position:relative; margin:0; top:18px;
+  --gif-height:min(416px,var(--size));
+}
+#reaction[open] figure {animation:arrive .42s var(--ease)}
+#reactionCaption {
+  position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);
+  width:min(96vw,680px);text-wrap:balance;transition:opacity .32s, color .5s;
+}
+#reaction[data-stage=natsuki] #reactionCaption {bottom:calc(50% + var(--gif-height)/2 + 10px)}
+#reactionGif {
+  position:absolute;left:50%;top:50%;height:var(--gif-height);width:auto;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 12px 18px #2d092955);transition:opacity .42s,transform .5s var(--ease);
+}
+#head {
+  position:absolute;width:calc(var(--gif-height)*.59);height:calc(var(--gif-height)*.5);
+  top:calc(50% - var(--gif-height)/2);left:50%;transform:translateX(-50%);border-radius:50%;
+}
+#reaction:not([data-stage=natsuki]) #reactionGif {opacity:0;transform:translate(-50%,-48%) scale(.97)}
+#reaction:not([data-stage=natsuki]) #head {display:none}
+#reaction[data-stage=shift] #reactionCaption {opacity:0;bottom:calc(50% + var(--gif-height)/2 + 10px)}
+#reaction:is([data-stage=diavolo],[data-stage=erase]) #reactionCaption {
+  color:#ffe4b3;text-shadow:0 2px 9px #1c091d,0 0 22px #ff5a5666;
+  transition-duration:.55s;transition-delay:.18s;
+}
+.diavolo-scene,.diavolo-scene>div {position:absolute;pointer-events:none}
+.diavolo-scene {inset:0;opacity:0;transition:opacity .55s}
+#reaction:is([data-stage=diavolo],[data-stage=erase]) .diavolo-scene {opacity:1}
+.dial {
+  inset:1%;background:url(clock.svg) center / contain no-repeat;opacity:.38;
+  filter:drop-shadow(0 0 9px #ff823a69);
+  transform-origin:center;scale:.86;transition:scale 1.5s var(--ease),opacity .55s;
+}
+@keyframes clockSpin {
+  from {transform:rotate(-13deg)}
+  25% {
+    transform:rotate(77deg);
+    animation-timing-function:cubic-bezier(.35,.15,.7,.4);
+  }
+  to {transform:rotate(707deg)}
+}
+/* Keep the original quarter turn, then accelerate into the wipe. */
+#reaction:is([data-stage=diavolo],[data-stage=erase]) .dial {
+  animation:clockSpin 3.44s linear both !important;
+  scale:1;
+}
+#reaction[data-stage=erase] .dial {scale:1.09;opacity:.7;transition-duration:.45s}
+.boss {
+  bottom:0;mask-image:linear-gradient(black 69%,#000e 82%,transparent 99%);
+  filter:drop-shadow(0 10px 18px #08051161);
+  height:92%;aspect-ratio:340/635;left:50%;
+  background:url(diavolo-profile.png) 86.22% 98.06% / 368.82% 197.48% no-repeat;
+  transform:translate(-50%,6%) scale(.92);transition:transform 1.55s var(--ease);
+}
+:is([data-stage=diavolo],[data-stage=erase]) .boss {transform:translate(-50%,0)}
+#reaction:is([data-stage=erase],[data-stage=reveal]) :is(.close,#skip) {opacity:0;pointer-events:none}
+#reaction[data-stage=reveal] figure {visibility:hidden}
+#reaction[data-stage=reveal]::backdrop {background:transparent;backdrop-filter:none;transition:none}
+#timeskip,#timeErase {
+  position:fixed; inset:0; display:block; width:100%; height:100%;
+  pointer-events:none; z-index:5;
+}
+#timeskip {opacity:.96}
+#timeErase {object-fit:fill;opacity:0;background:transparent}
+#timeErase.key-green {filter:url(#key-green)}
+#reaction:is([data-stage=erase],[data-stage=reveal]) #timeErase {opacity:1}
+@media(prefers-reduced-motion:reduce) {
+  #timeskip {display:none}
+  #reaction #reactionGif,#reaction .diavolo-scene,#reaction #reactionCaption,#reaction::backdrop {transition:opacity .26s,background .32s!important}
+}
+@media(max-height:440px) {
+  #reaction {--size:min(74svh,80vw)}
+  #reactionCaption {font-size:1rem;width:78vw}
+  #skip {left:auto;right:15px;transform:none;bottom:10px}
+}

@@ -1,0 +1,31 @@
+<svg viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffd18a">
+  <defs>
+    <g id="hour">
+      <path d="M300 20v12M298 20l2-7 2 7Z" stroke-width="2"/>
+      <path d="M300 33l4 6-4 6-4-6Z" fill="#fff1bd"/>
+      <path d="M300 82l2 10-2 12-2-12Z"/>
+    </g>
+    <g id="quarter"><use href="#hour"/><use href="#hour" transform="rotate(30 300 300)"/><use href="#hour" transform="rotate(60 300 300)"/></g>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffaf5f"/><stop offset=".45" stop-color="#ffe6b4"/><stop offset="1" stop-color="#ff8c90"/></linearGradient>
+  </defs>
+  <circle cx="300" cy="300" r="290" stroke-width=".8"/>
+  <circle cx="300" cy="300" r="283" stroke-width="2"/>
+  <circle cx="300" cy="300" r="272" pathLength="1200" stroke-dasharray="1.3 18.7" stroke-width="9"/>
+  <circle cx="300" cy="300" r="253" stroke-width=".8"/>
+  <circle cx="300" cy="300" r="220" stroke-width="1.7"/>
+  <circle cx="300" cy="300" r="211" stroke-width=".6"/>
+  <circle cx="300" cy="300" r="165" stroke-width=".7"/>
+  <use href="#quarter"/><use href="#quarter" transform="rotate(90 300 300)"/><use href="#quarter" transform="rotate(180 300 300)"/><use href="#quarter" transform="rotate(270 300 300)"/>
+  <g fill="#ffdfa6" stroke="none" font-family="Georgia,serif" font-size="23" text-anchor="middle">
+    <text x="300" y="71">XII</text><text x="300" y="71" transform="rotate(30 300 300)">I</text><text x="300" y="71" transform="rotate(60 300 300)">II</text>
+    <text x="300" y="71" transform="rotate(90 300 300)">III</text><text x="300" y="71" transform="rotate(120 300 300)">IV</text><text x="300" y="71" transform="rotate(150 300 300)">V</text>
+    <text x="300" y="71" transform="rotate(180 300 300)">VI</text><text x="300" y="71" transform="rotate(210 300 300)">VII</text><text x="300" y="71" transform="rotate(240 300 300)">VIII</text>
+    <text x="300" y="71" transform="rotate(270 300 300)">IX</text><text x="300" y="71" transform="rotate(300 300 300)">X</text><text x="300" y="71" transform="rotate(330 300 300)">XI</text>
+  </g>
+  <g fill="url(#metal)" stroke="none">
+    <path d="M300 88l6 77-4 17v155l-2 16-2-16V182l-4-17Z" transform="rotate(53 300 300)"/>
+    <path d="M300 149l8 30-5 27v120l-3 24-3-24V206l-5-27Z" transform="rotate(-55 300 300)"/>
+    <circle cx="300" cy="300" r="8"/>
+  </g>
+  <circle cx="300" cy="300" r="15"/>
+</svg>

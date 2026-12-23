@@ -1,0 +1,594 @@
+'use strict';
+const $=q=>document.querySelector(q);
+const $$=q=>Array.from(document.querySelectorAll(q));
+const icon=(btn,id)=>btn.querySelector('use').setAttribute('href','#i-'+id);
+const label=(btn,txt)=>{btn.title=txt;btn.setAttribute('aria-label',txt)};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let crimson=false;
+let noticeId;
+function toast(msg){
+  clearTimeout(noticeId);
+  $('#toast').textContent=msg;
+  $('#toast').hidden=false;
+  noticeId=setTimeout(()=>$('#toast').hidden=true,3300);
+}
+const play=$('#play'),mute=$('#mute'),volume=$('#vol'),seek=$('#seek');
+const soundtrack=$('#soundtrack');
+const natsukiTrack={
+  audio:$('#music'),title:$('#title').textContent,artist:$('.artist').textContent,
+  cover:$('.cover img').getAttribute('src'),url:$('#title').href,duration:+seek.max
+};
+const diavoloTrack={
+  audio:$('#diavoloMusic'),title:'Black Hole Sun',artist:'Soundgarden',duration:320.16,
+  cover:'black-hole-sun.jpg',url:'https://open.spotify.com/track/2EoOZnxNgtmZaD8uUmz2nD'
+};
+let audio=natsukiTrack.audio;
+let dragging=false,pendingSeek=null;
+const songFile=diavoloTrack.audio.src;
+let songBuffer=null;
+// A complete local source can seek even on hosts that ignore Range requests.
+// Start fetching on the first club tap, while the introduction plays.
+function prepareSong(){
+  const next=diavoloTrack.audio;
+  if(location.protocol==='file:'||!window.fetch||!URL.createObjectURL)return;
+  songBuffer??=fetch(songFile).then(response=>{
+    if(!response.ok)throw Error('Song download failed');
+    return response.blob();
+  }).then(blob=>{
+    if(!blob.size)throw Error('Empty song');
+    return URL.createObjectURL(blob);
+  }).catch(()=>{songBuffer=null;return songFile});
+  songBuffer.then(url=>{
+    // A fast Skip can already have started the direct file. Never restart it.
+    if(audio!==next&&next.src!==url)next.src=url;
+  });
+}
+diavoloTrack.audio.addEventListener('error',()=>{
+  // Fall back to the indexed MP3 if this browser disallows blob media.
+  const next=diavoloTrack.audio;
+  if(!next.src.startsWith('blob:'))return;
+  URL.revokeObjectURL(next.src);
+  next.src=songFile;
+  songBuffer=null;
+  if(audio===next)playSong();
+});
+const time=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+function read(k,d){try{return JSON.parse(localStorage.getItem('ramen/'+k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('ramen/'+k,JSON.stringify(v))}catch{}}
+function reflectPlaying(){
+  const playing=!audio.paused&&!audio.ended;
+  document.body.classList.toggle('playing',playing);
+  label(play,playing?'Pause song':'Play song');
+  icon(play,playing?'pause':'play');
+}
+function reflectTime(){
+  const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:Number(seek.max);
+  const position=dragging?+seek.value:pendingSeek?.position??audio.currentTime;
+  seek.max=duration;
+  if(!dragging)seek.value=position;
+  seek.style.setProperty('--fill',(position/duration*100)+'%');
+  seek.setAttribute('aria-valuetext',time(position)+' of '+time(duration));
+  $('#elapsed').textContent=time(position);
+  $('#duration').textContent=time(duration);
+}
+function setVolume(v){
+  volume.value=v;
+  volume.style.setProperty('--thumb','hsl(334 100% '+(100-v*.31)+'%)');
+  volume.setAttribute('aria-valuetext',v+'%');
+  audio.volume=v/100;
+  audio.muted=v===0;
+  soundtrack.volume=v/100;
+  soundtrack.muted=v===0;
+  label(mute,v===0?'Unmute':'Mute');
+  icon(mute,v===0?'muted':'sound');
+  if(v>0)save('volume',v);
+}
+setVolume(read('volume',45));
+volume.oninput=()=>setVolume(+volume.value);
+mute.onclick=()=>setVolume(audio.muted?read('volume',45):0);
+$('#repeat').onclick=()=>{
+  audio.loop=!audio.loop;
+  $('#repeat').setAttribute('aria-pressed',String(audio.loop));
+};
+async function commitSeek(){
+  dragging=false;
+  const target=+seek.value;
+  const request=pendingSeek={position:target,waiting:false};
+  reflectTime();
+  // If Skip beat the download and the server has no byte ranges, use
+  // the completed file at the requested position, preserving pause state.
+  const ranges=audio.seekable;
+  if(audio===diavoloTrack.audio&&songBuffer&&audio.src===songFile&&
+     (!ranges.length||ranges.end(ranges.length-1)<target)){
+    request.waiting=true;
+    const url=await songBuffer;
+    if(pendingSeek!==request)return;
+    request.waiting=false;
+    const playing=!audio.paused;
+    if(audio.src!==url)audio.src=url;
+    audio.currentTime=target;
+    if(playing)playSong();
+  }else audio.currentTime=target;
+}
+function finishDrag(){
+  if(dragging)commitSeek();
+}
+seek.addEventListener('pointerdown',()=>{dragging=true});
+seek.oninput=()=>dragging?reflectTime():commitSeek();
+seek.onchange=seek.onblur=finishDrag;
+addEventListener('pointerup',finishDrag);
+addEventListener('pointercancel',()=>{
+  dragging=false;
+  reflectTime();
+});
+function syncPosition(event){
+  if(event.target!==audio||pendingSeek?.waiting)return;
+  if(pendingSeek!==null){
+    if(event.type==='loadedmetadata'&&Number.isFinite(audio.duration)){
+      audio.currentTime=Math.min(pendingSeek.position,audio.duration);
+    }else if(!audio.seeking&&(Math.abs(audio.currentTime-pendingSeek.position)<.5||event.type==='seeked')){
+      pendingSeek=null;
+    }
+  }
+  reflectTime();
+}
+async function playSong(){
+  const current=audio;
+  try{
+    if(current.error)current.load();
+    await current.play();
+  }catch(e){
+    if(current===audio&&e.name!=='AbortError'){
+      reflectPlaying();
+      toast(e.name==='NotAllowedError'?'Tap play to start the song.':'Audio unavailable. Tap the song title to open Spotify.');
+    }
+  }
+}
+function togglePlay(){
+  if(audio.paused)playSong();
+  else audio.pause();
+}
+function switchTrack(track){
+  if(audio===track.audio)return;
+  const start=track===diavoloTrack||!audio.paused;
+  const loop=audio.loop;
+  dragging=false;
+  pendingSeek=null;
+  audio.pause();
+  audio=track.audio;
+  audio.loop=loop;
+  audio.volume=+volume.value/100;
+  audio.muted=+volume.value===0;
+  if(track===diavoloTrack)audio.currentTime=0;
+  $('#title').textContent=$('.listening h2').textContent=track.title;
+  $('.artist').textContent=$('.listening p').textContent=track.artist;
+  $('#title').href=$('.cover').href=track.url;
+  $('.cover img').src=$('.vinyl img').src=track.cover;
+  $('.vinyl img').alt=track.title+' cover';
+  seek.max=track.duration;
+  reflectTime();
+  reflectPlaying();
+  if(start)playSong();
+}
+play.onclick=togglePlay;
+for(const track of [natsukiTrack,diavoloTrack]){
+  for(const ev of ['play','pause','ended','error'])track.audio.addEventListener(ev,reflectPlaying);
+  for(const ev of ['timeupdate','loadedmetadata','durationchange','seeked'])track.audio.addEventListener(ev,syncPosition);
+}
+reflectTime();
+const art=$('#art'),panel=$('#panel'),reaction=$('#reaction'),reactionGif=$('#reactionGif');
+art.setAttribute('aria-label','Natsuki dunking a basketball');
+$('#portrait').onclick=()=>art.showModal();
+const club=$('#club'),caption=$('#reactionCaption');
+const warning=caption.textContent;
+function setProfile(active){
+  crimson=active;
+  switchTrack(active?diavoloTrack:natsukiTrack);
+  document.body.classList.toggle('crimson',active);
+  document.title=active?'ramen ✦':'ramen ♡';
+  $('meta[name=theme-color]').content=active?'#300b2c':'#54283f';
+  $('link[rel=icon]').href=active?'clock.svg':'logo.png';
+  const portrait=active?'Diavolo':'Natsuki dunking a basketball';
+  $('.avatar').setAttribute('aria-label',portrait);
+  art.setAttribute('aria-label',portrait);
+  $('#club img').hidden=active;
+  $('.diavolo-icon').hidden=!active;
+  $('#character').textContent=active?'diavolo king of time':'natsuki-chan';
+  $('#series').textContent=active?"JoJo's Bizarre Adventure":'doki doki Literacy Club';
+  label(club,active?'Return to Natsuki':'Show Natsuki’s reaction');
+  club.setAttribute('aria-haspopup',active?'false':'dialog');
+  icon($('#heart'),active?'frog':'heart');
+  label($('#heart'),active?'Frog sparkles':'Send a heart');
+  icon($('.sticker'),active?'spark':'heart');
+  const name=active?'Doppio':'Natsuki';
+  label($('.sticker'),name+' sticker');
+  $('.chibi').setAttribute('aria-label',name+' chibi sticker');
+  $('#stickerLabel').textContent=name+' sticker';
+  $('#fallingLabel').textContent=active?'Falling shards':'Falling petals';
+  $('#speedLabel').textContent=active?'Shard speed':'Petal speed';
+  if(!reduce){
+    for(const el of $$('.card,.player,.sticker')){
+      el.animate?.([{opacity:.44,transform:'translateY(7px)'},{opacity:1}],{duration:600,easing:'ease-out'});
+    }
+  }
+}
+
+// Two GIF loops, then Diavolo at 4.270 s. Retain 70% of the previous
+// 4.260 s hold. The new audio mix has the voice at 6.562 s and VFX at 7.252 s.
+const cut=2*16*.12, entrance=cut+.43, erase=entrance+4.26*.70;
+const frameDuration=1001/24000,impact=11*frameDuration,clipLength=20*frameDuration;
+let scene=null;
+
+// Only the initial, separate Natsuki time skip uses the sprite sheet.
+const skipCanvas=$('#timeskip'),skipCtx=skipCanvas.getContext('2d'),skipSheet=new Image();
+skipSheet.src='time-skip.webp';
+skipSheet.decode?.().catch(()=>{});
+function drawSkip(frame){
+  if(reduce||frame<0||frame>=24||!skipSheet.complete||!skipSheet.naturalWidth){
+    skipCanvas.hidden=true;
+    return;
+  }
+  if(scene.skipFrame===frame)return;
+  const {width:w,height:h}=skipCanvas;
+  skipCtx.clearRect(0,0,w,h);
+  skipCtx.drawImage(skipSheet,frame%4*w,Math.floor(frame/4)*h,w,h,0,0,w,h);
+  skipCanvas.hidden=false;
+  scene.skipFrame=frame;
+}
+
+// Let the browser play the complete 720p video at its encoded frame rate.
+// Its sound is in the shared mix so volume, mute and the voice stay in sync.
+const eraseVideo=$('#timeErase');
+eraseVideo.muted=true;
+function useMp4(){
+  eraseVideo.classList.add('key-green');
+  eraseVideo.src='time-erase.mp4';
+}
+function playErase(){
+  const current=scene;
+  current.wiping=true;
+  eraseVideo.play()?.catch(error=>{
+    if(scene!==current||error.name==='AbortError')return;
+    if(!eraseVideo.classList.contains('key-green')){
+      useMp4();
+      playErase();
+    }else current.manualVideo=true;
+  });
+}
+if(eraseVideo.canPlayType('video/webm; codecs="vp9"')&&!/Apple/.test(navigator.vendor)){
+  eraseVideo.src='time-erase.webm';
+}else useMp4();
+
+function updateScene(now){
+  if(!scene||!reaction.open)return;
+  // Follow the audio clock, with a fallback for blocked playback.
+  const t=scene.silent?(now-scene.start)/1000:soundtrack.currentTime;
+  if(t>scene.time){scene.progress=now;scene.time=t}
+  else if(now-scene.progress>1800&&!scene.silent){
+    scene.silent=true;
+    scene.start=now-t*1000;
+    soundtrack.pause();
+  }
+  let stage=t<cut?'natsuki':t<entrance?'shift':'diavolo';
+  if(t>=erase||scene.wiping){
+    if(!scene.wiping){
+      reaction.dataset.stage='erase';
+      playErase();
+    }
+    // Frame 12 is opaque across the entire viewport. Use the video's clock
+    // so decoder startup time cannot cut off either half of the wipe.
+    const elapsed=t-erase;
+    const videoTime=scene.manualVideo?elapsed:eraseVideo.currentTime;
+    if(eraseVideo.ended||videoTime>=clipLength||elapsed>clipLength+1){
+      finishScene(true);
+      return;
+    }
+    // Some mobile power-saving modes reject even muted, inline playback.
+    // Advance the actual MP4 in that case instead of leaving a frozen poster.
+    if(scene.manualVideo&&!eraseVideo.seeking&&eraseVideo.readyState>=1){
+      const index=Math.floor(elapsed/frameDuration);
+      if(scene.lastIndex!==index){
+        eraseVideo.currentTime=(index+.5)*frameDuration;
+        scene.lastIndex=index;
+      }
+    }
+    stage=crimson||videoTime>=impact-.001?'reveal':'erase';
+  }
+  if(reaction.dataset.stage!==stage){
+    reaction.dataset.stage=stage;
+    if(stage==='diavolo')caption.textContent="Didn't I say you're not supposed to be here?";
+    if(stage==='reveal')setProfile(true);
+  }
+  drawSkip(Math.floor((t-cut)*24));
+  if(!crimson){
+    const duck=Math.max(0,Math.min(1,(t-cut+.54)/.54));
+    const mix=(+volume.value/100)*(1-duck*.83)*Math.max(0,Math.min(1,(erase+impact-t)/.5));
+    if(Math.abs(audio.volume-mix)>.001)audio.volume=mix;
+  }
+  scene.raf=requestAnimationFrame(updateScene);
+}
+function stopSoundtrack(){
+  soundtrack.pause();
+  soundtrack.currentTime=0;
+}
+function stopScene(keepTail=false){
+  if(!scene)return;
+  cancelAnimationFrame(scene.raf);
+  scene=null;
+  if(!keepTail)stopSoundtrack();
+  audio.volume=+volume.value/100;
+  reactionGif.removeAttribute('src');
+  skipCanvas.hidden=true;
+  eraseVideo.pause();
+  if(eraseVideo.currentTime)eraseVideo.currentTime=0;
+  reaction.removeAttribute('data-stage');
+  caption.textContent=warning;
+}
+function finishScene(keepTail=false){
+  if(!scene||!reaction.open)return;
+  // Let the full cue ring out over the new profile without blocking clicks.
+  stopScene(keepTail);
+  reaction.close();
+  if(!crimson)setProfile(true);
+}
+soundtrack.addEventListener('ended',()=>finishScene());
+club.onclick=()=>{
+  if(crimson){stopSoundtrack();setProfile(false);return}
+  if(scene||reaction.open)return;
+  reaction.dataset.stage='natsuki';
+  club.setAttribute('aria-expanded','true');
+  reactionGif.src='natsuki-reaction.gif';
+  reaction.showModal();
+  const now=performance.now();
+  const current=scene={start:now,progress:now,time:0};
+  // Prepare the second player on the original tap for mobile browsers.
+  const next=diavoloTrack.audio;
+  prepareSong();
+  next.preload=songBuffer?'metadata':'auto';
+  next.muted=true;
+  next.play()?.catch(()=>{});
+  next.pause();
+  soundtrack.volume=+volume.value/100;
+  soundtrack.muted=audio.muted;
+  // Start on the user's click, including the silent lead-in, for mobile audio.
+  soundtrack.play()?.catch(()=>{if(scene===current)current.silent=true});
+  current.raf=requestAnimationFrame(updateScene);
+};
+$('#head').onclick=()=>{
+  if(!scene||reaction.dataset.stage!=='natsuki')return;
+  soundtrack.currentTime=cut;
+  scene.start=performance.now()-cut*1000;
+  $('#skip').focus({preventScroll:true});
+};
+$('#skip').onclick=()=>finishScene();
+reaction.onclose=()=>{
+  if(reaction.open)return;
+  club.removeAttribute('aria-expanded');
+  stopScene();
+};
+for(const d of [art,panel,reaction]){
+  d.querySelector('.close').onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d)d.close()};
+}
+function showPanel(id,title){
+  $('.panel-head h2').textContent=title;
+  panel.setAttribute('aria-label',title);
+  for(const el of $$('#panel>div:not(.panel-head)'))el.hidden=el.id!==id;
+  panel.showModal();
+}
+$('#fx').onclick=()=>showPanel('options','Effects');
+$('#share').onclick=()=>{
+  $('#shareBox input').value=location.href;
+  $('#shareBox button').textContent='Copy link';
+  showPanel('shareBox','Share profile');
+};
+$('#shareBox button').onclick=async()=>{
+  const field=$('#shareBox input');
+  let copied=false;
+  try{await navigator.clipboard.writeText(field.value);copied=true}
+  catch{field.select();copied=document.execCommand('copy')}
+  $('#shareBox button').textContent=copied?'Link copied!':'Select and copy the link';
+};
+for(const link of $$('.featured a,.socials a')){
+  const copy=link.cloneNode(false);
+  copy.removeAttribute('class');
+  copy.append(link.querySelector('svg').cloneNode(true),link.getAttribute('aria-label')||link.querySelector('.account').firstChild.textContent,$('.go').cloneNode(true));
+  $('#linkList').append(copy);
+}
+$('#links').onclick=()=>showPanel('linkList','Quick links');
+for(let i=0;i<27;i++){
+  const bar=document.createElement('i');
+  bar.style.animationDuration=(.25+Math.random()*.45)+'s';
+  bar.style.animationDelay=(-Math.random())+'s';
+  $('.equalizer').append(bar);
+}
+function mode(view){
+  $('.profile').hidden=!!view;
+  $('.listening').hidden=view!=='listen';
+  $('.player').hidden=view==='scene';
+  $('.exit').hidden=!view;
+  if(view)$('.exit').focus({preventScroll:true});
+}
+$('.exit').onclick=()=>mode('');
+$('#scene').onclick=()=>mode('scene');
+$('#listen').onclick=()=>{
+  mode('listen');
+  if(audio.paused)togglePlay();
+};
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||$('dialog[open]')||e.target.matches('input'))return;
+  if(e.key==='Escape')mode('');
+  if(e.key==='/'){e.preventDefault();$('#links').click()}
+  if(e.key===' '&&e.target===document.body){e.preventDefault();togglePlay()}
+});
+
+// Only the short-lived pointer and heart effects need a JS animation loop.
+// Stars are painted once. Each petal has a compositor-friendly transform track.
+const sky=$('#ambience'),field=$('#petalField'),front=$('#trails');
+const bg=sky.getContext('2d'),fg=front.getContext('2d');
+let w=0,h=0,wisps=[],last=0,loopId=0;
+const settings=['petals','stars','trail','showSticker'];
+let enabled=read('enabled',true);
+const petalSpeed=$('#petalSpeed'),petalToggle=$('#petals');
+const flakes=[],glints=[];
+petalSpeed.value=String(read('petalSpeed',reduce?0:1));
+petalSpeed.onchange=()=>{
+  save('petalSpeed',+petalSpeed.value);
+  enabled=petalToggle.checked=true;
+  save('petals',true);
+  refresh();
+};
+for(const opt of settings){
+  const input=$('#'+opt);
+  input.checked=read(opt,opt!=='trail'||!reduce);
+  input.onchange=()=>{
+    save(opt,input.checked);
+    if(opt!=='showSticker'&&input.checked)enabled=true;
+    refresh();
+  };
+}
+function refresh(){
+  $('#effects').setAttribute('aria-pressed',String(enabled));
+  $('.sticker').hidden=!$('#showSticker').checked;
+  save('enabled',enabled);
+  sky.hidden=!enabled||!$('#stars').checked;
+  for(const dot of glints)dot.hidden=sky.hidden;
+  const rate=Number(petalSpeed.value);
+  for(const {node,motion} of flakes){
+    node.hidden=!enabled||!petalToggle.checked;
+    if(!motion)continue;
+    if(node.hidden||!rate||document.hidden)motion.pause();
+    else{
+      motion.updatePlaybackRate(rate);
+      if(motion.playState!=='running')motion.play();
+    }
+  }
+  if(!enabled||!$('#trail').checked){
+    wisps=wisps.filter(p=>p.heart);
+    if(!wisps.length)fg.clearRect(0,0,w,h);
+  }
+}
+$('#effects').onclick=()=>{
+  enabled=!enabled;
+  if(enabled&&!settings.slice(0,3).some(k=>$('#'+k).checked)){
+    $('#stars').checked=true;save('stars',true);
+  }
+  refresh();
+};
+const random=(lo,hi)=>lo+Math.random()*(hi-lo);
+function star(c,x,y,r){
+  c.beginPath();c.moveTo(x,y-r*1.25);
+  c.quadraticCurveTo(x+r*.12,y-r*.12,x+r,y);
+  c.quadraticCurveTo(x+r*.12,y+r*.12,x,y+r*1.25);
+  c.quadraticCurveTo(x-r*.12,y+r*.12,x-r,y);
+  c.quadraticCurveTo(x-r*.12,y-r*.12,x,y-r*1.25);c.fill();
+}
+function seedStars(){
+  bg.save();
+  bg.fillStyle=crimson?'#ffe6b4':'#fff0f9';
+  bg.shadowColor='#fff1f6';bg.shadowBlur=5;
+  const count=Math.round(Math.min(280,Math.max(70,w*h/6400)));
+  while(glints.length)glints.pop().remove();
+  for(let i=0;i<count;i++){
+    const x=random(0,w),y=random(0,h);
+    if(i%10===0){
+      const dot=document.createElement('i'),r=random(6,14);
+      dot.className='twinkle';
+      Object.assign(dot.style,{left:x+'px',top:y+'px',width:r+'px',height:r*1.3+'px',
+        animationDuration:random(1.7,4)+'s',animationDelay:random(-6,0)+'s'});
+      glints.push(dot);field.append(dot);
+    }else{
+      bg.globalAlpha=random(.2,.85);
+      bg.beginPath();bg.arc(x,y,random(.5,1.7),0,7);bg.fill();
+    }
+  }
+  bg.restore();
+}
+function makePetal(progress){
+  const node=document.createElement('i');
+  const depth=Math.random(),size=10+depth*20,phase=random(0,Math.PI*2);
+  const seconds=random(.92,1.08)*(20-depth*10.8);
+  const origin=random(0,1),sway=random(17,46),drift=random(-85,42);
+  const speed=random(.78,1.24),turn=random(1.05,1.9),tilt=random(-1.2,1.2);
+  const spin=random(-.24,.24);
+  Object.assign(node.style,{width:size+'px',height:size*2/3+'px',opacity:.42+depth*.47});
+  field.append(node);
+  // A shared, slow breeze and independent tumbling. Every wrap is offscreen.
+  function keyframes(){
+    const steps=Math.ceil(seconds*7);
+    return Array.from({length:steps+1},(_,i)=>{
+      const u=i/steps,t=u*seconds,wave=Math.sin(t*speed+phase);
+      const x=origin*w+drift*(u-.5)+sway*wave+18*Math.sin(t*.52+phase*.3);
+      const y=-36+(h+72)*u+5*Math.sin(t*1.65+phase);
+      const angle=tilt+.74*wave+t*spin+.14*Math.sin(2.1*t+phase);
+      const fold=.63+.36*Math.cos(t*turn+phase);
+      return {transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+angle.toFixed(4)+'rad) scaleY('+fold.toFixed(4)+')'};
+    });
+  }
+  const frames=keyframes();
+  const motion=node.animate?.(frames,{duration:seconds*1000,iterations:Infinity,easing:'linear'});
+  if(motion)motion.currentTime=seconds*1000*progress;
+  else node.style.transform=frames[Math.floor(progress*frames.length)].transform;
+  return {node,motion,keyframes};
+}
+function size(){
+  const ratio=Math.min(devicePixelRatio||1,2);
+  w=innerWidth;h=innerHeight;
+  for(const c of [sky,front]){
+    c.width=Math.floor(w*ratio);c.height=Math.floor(h*ratio);
+    c.getContext('2d').setTransform(ratio,0,0,ratio,0,0);
+  }
+  seedStars();
+  const count=Math.round(Math.max(23,Math.min(78,w*h/22500)));
+  while(flakes.length>count){
+    const p=flakes.pop();p.motion?.cancel();p.node.remove();
+  }
+  for(const p of flakes)p.motion?.effect.setKeyframes(p.keyframes());
+  const add=count-flakes.length;
+  for(let i=0;i<add;i++)flakes.push(makePetal((i+Math.random())/add));
+  refresh();
+}
+const heart=new Path2D('M0 1C-2-.38-.68-1.52 0-.57 .68-1.52 2-.38 0 1Z');
+function render(now){
+  cancelAnimationFrame(loopId);
+  const dt=Math.min(.06,Math.max(0,(now-last)/1000));
+  last=now;
+  fg.clearRect(0,0,w,h);
+  wisps=wisps.filter(p=>now<p.end);
+  for(const p of wisps){
+    const fade=Math.min(1,(p.end-now)/p.life);
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    fg.save();fg.globalAlpha=fade;fg.fillStyle=p.color;
+    if(p.heart&&!crimson){
+      fg.translate(p.x,p.y);fg.rotate(p.vx/200);fg.scale(p.r,p.r);fg.fill(heart);
+    }else star(fg,p.x,p.y,p.r*fade);
+    fg.restore();
+  }
+  if(wisps.length)loopId=requestAnimationFrame(render);
+}
+function burst(el){
+  const b=el.getBoundingClientRect();
+  if(reduce){toast(crimson?'✦':'♡');return}
+  const palette=crimson?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
+  for(let i=0;i<13;i++){
+    const life=random(650,1350);
+    wisps.push({heart:true,x:b.x+b.width/2,y:b.y+b.height/2,r:random(3,10),vx:random(-120,120),vy:random(-190,-55),life,end:performance.now()+life,color:palette[i%2]});
+  }
+  render(performance.now());
+}
+$('#heart').onclick=e=>burst(e.currentTarget);
+$('.sticker').onclick=e=>burst(e.currentTarget);
+let moved=0;
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'||!enabled||!$('#trail').checked||e.timeStamp-moved<30||$('dialog[open]'))return;
+  moved=e.timeStamp;
+  wisps.push({x:e.clientX,y:e.clientY,r:random(2,7),vx:random(-14,14),vy:random(15,44),life:440,end:performance.now()+440,color:crimson?'#ffce82':Math.random()<.5?'#ffb2cd':'#fff7ff'});
+  if(wisps.length===1)render(performance.now());
+});
+size();
+let resizeTimer;
+addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(size,130);
+});
+document.addEventListener('visibilitychange',refresh);
