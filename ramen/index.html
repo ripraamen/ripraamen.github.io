@@ -12,9 +12,11 @@
 <link rel="preload" href="diavolo-profile.png" as="image" fetchpriority="low">
 <link rel="preload" href="time-skip.webp" as="image">
 <link rel="preload" href="natsuki-idle.webp?v=2" as="image">
+<link rel="preload" href="dio-profile.png" as="image" fetchpriority="low">
 <link rel="stylesheet" href="style.css?v=natsuki2">
 <link rel="stylesheet" href="diavolo.css?v=natsuki2">
-<script src="ramen.js?v=natsuki2" defer></script>
+<link rel="stylesheet" href="dio.css?v=1">
+<script src="ramen.js?v=dio1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -87,6 +89,7 @@
         <button id="club" aria-label="Show Natsuki’s reaction" aria-haspopup="dialog">
           <img src="logo.png" alt="Doki Doki Literature Club!" width="38" height="38">
           <span class="diavolo-icon" role="img" aria-label="Diavolo portrait" hidden></span>
+          <span class="dio-icon" role="img" aria-label="The World" hidden></span>
           <span><b id="character">natsuki-chan</b><span id="series">doki doki Literacy Club</span></span>
         </button>
         <span lang="ko" class="quote">"내가 너라면," 넌 절대 내가 될 수 없어.</span>
@@ -145,6 +148,13 @@
   <canvas id="timeErase" aria-hidden="true" width="1280" height="720" hidden></canvas>
 </dialog>
 <audio id="soundtrack" preload="auto" src="king-crimson-sync.mp3"></audio>
+<dialog id="timeStop" aria-label="DIO · The World">
+  <div class="pulse" aria-hidden="true"></div>
+  <div class="world-title" aria-hidden="true">
+    <span lang="ja">ザ・ワールド</span>
+    <strong>THE WORLD</strong>
+  </div>
+</dialog>
 <dialog id="panel" class="glass">
   <div class="panel-head"><h2></h2><button class="square close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
   <div id="options" hidden>

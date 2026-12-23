@@ -4,7 +4,7 @@ const $$=q=>Array.from(document.querySelectorAll(q));
 const icon=(btn,id)=>btn.querySelector('use').setAttribute('href','#i-'+id);
 const label=(btn,txt)=>{btn.title=txt;btn.setAttribute('aria-label',txt)};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let crimson=false;
+let theme='natsuki';
 let noticeId;
 function toast(msg){
   clearTimeout(noticeId);
@@ -181,33 +181,52 @@ art.setAttribute('aria-label','Natsuki dunking a basketball');
 $('#portrait').onclick=()=>art.showModal();
 const club=$('#club'),caption=$('#reactionCaption');
 const warning=caption.textContent;
-function setProfile(active){
-  crimson=active;
-  switchTrack(active?diavoloTrack:natsukiTrack);
-  document.body.classList.toggle('crimson',active);
+const profiles={
+  natsuki:{
+    title:'ramen ♡',colour:'#54283f',icon:'logo.png',portrait:'Natsuki dunking a basketball',
+    character:'natsuki-chan',series:'doki doki Literacy Club',sticker:'Natsuki',
+    falling:'petals',speed:'Petal',track:natsukiTrack
+  },
+  diavolo:{
+    title:'ramen ✦',colour:'#300b2c',icon:'clock.svg',portrait:'Diavolo',
+    character:'diavolo king of time',series:"JoJo's Bizarre Adventure",sticker:'Doppio',
+    falling:'shards',speed:'Shard',track:diavoloTrack
+  },
+  dio:{
+    title:'ramen ⋆ DIO',colour:'#0a201d',icon:'world.svg',portrait:'DIO',
+    character:'DIO · The World',series:"JoJo's Bizarre Adventure",sticker:'DIO',
+    falling:'stars',speed:'Star',track:natsukiTrack
+  }
+};
+function setProfile(name){
+  const profile=profiles[name],home=name==='natsuki',crimson=name==='diavolo';
+  theme=name;
+  switchTrack(profile.track);
+  document.body.classList.toggle('crimson',crimson);
+  document.body.classList.toggle('dio',name==='dio');
+  seedStars();
   refresh();
-  document.title=active?'ramen ✦':'ramen ♡';
-  $('meta[name=theme-color]').content=active?'#300b2c':'#54283f';
-  $('link[rel=icon]').href=active?'clock.svg':'logo.png';
-  const portrait=active?'Diavolo':'Natsuki dunking a basketball';
-  $('.avatar').setAttribute('aria-label',portrait);
-  art.setAttribute('aria-label',portrait);
-  $('#club img').hidden=active;
-  $('.diavolo-icon').hidden=!active;
-  $('#character').textContent=active?'diavolo king of time':'natsuki-chan';
-  $('#series').textContent=active?"JoJo's Bizarre Adventure":'doki doki Literacy Club';
-  label(club,active?'Return to Natsuki':'Show Natsuki’s reaction');
-  club.setAttribute('aria-haspopup',active?'false':'dialog');
-  icon($('#heart'),active?'frog':'heart');
-  label($('#heart'),active?'Frog sparkles':'Send a heart');
-  icon($('.sticker'),active?'spark':'heart');
-  const name=active?'Doppio':'Natsuki';
-  label($('.sticker'),name+' sticker');
-  $('.chibi').setAttribute('aria-label',name+' chibi sticker');
-  $('#stickerLabel').textContent=name+' sticker';
-  $('#fallingLabel').textContent=active?'Falling shards':'Falling petals';
-  $('#speedLabel').textContent=active?'Shard speed':'Petal speed';
-  if(!reduce){
+  document.title=profile.title;
+  $('meta[name=theme-color]').content=profile.colour;
+  $('link[rel=icon]').href=profile.icon;
+  $('.avatar').setAttribute('aria-label',profile.portrait);
+  art.setAttribute('aria-label',profile.portrait);
+  $('#club img').hidden=!home;
+  $('.diavolo-icon').hidden=!crimson;
+  $('.dio-icon').hidden=name!=='dio';
+  $('#character').textContent=profile.character;
+  $('#series').textContent=profile.series;
+  label(club,home?'Show Natsuki’s reaction':'Return to Natsuki');
+  club.setAttribute('aria-haspopup',home?'dialog':'false');
+  icon($('#heart'),crimson?'frog':'heart');
+  label($('#heart'),crimson?'Frog sparkles':'Send a heart');
+  icon($('.sticker'),home?'heart':'spark');
+  label($('.sticker'),profile.sticker+' sticker');
+  $('.chibi').setAttribute('aria-label',profile.sticker+' chibi sticker');
+  $('#stickerLabel').textContent=profile.sticker+' sticker';
+  $('#fallingLabel').textContent='Falling '+profile.falling;
+  $('#speedLabel').textContent=profile.speed+' speed';
+  if(!reduce&&name!=='dio'){
     for(const el of $$('.card,.player,.sticker')){
       el.animate?.([{opacity:.44,transform:'translateY(7px)'},{opacity:1}],{duration:600,easing:'ease-out'});
     }
@@ -277,17 +296,17 @@ function updateScene(now){
       finishScene(true);
       return;
     }
-    if(!crimson&&frame>=impactFrame)frame=impactFrame;
+    if(theme!=='diavolo'&&frame>=impactFrame)frame=impactFrame;
     drawErase(frame);
     stage=frame>=impactFrame?'reveal':'erase';
   }
   if(reaction.dataset.stage!==stage){
     reaction.dataset.stage=stage;
     if(stage==='diavolo')caption.textContent="Didn't I say you're not supposed to be here?";
-    if(stage==='reveal')setProfile(true);
+    if(stage==='reveal')setProfile('diavolo');
   }
   drawSkip(Math.floor((t-cut)*24));
-  if(!crimson){
+  if(theme!=='diavolo'){
     const duck=Math.max(0,Math.min(1,(t-cut+.54)/.54));
     const mix=(+volume.value/100)*(1-duck*.83)*Math.max(0,Math.min(1,(erase+impact-t)/.5));
     if(Math.abs(audio.volume-mix)>.001)audio.volume=mix;
@@ -315,11 +334,11 @@ function finishScene(keepTail=false){
   // Let the full cue ring out over the new profile without blocking clicks.
   stopScene(keepTail);
   reaction.close();
-  if(!crimson)setProfile(true);
+  if(theme!=='diavolo')setProfile('diavolo');
 }
 soundtrack.addEventListener('ended',()=>finishScene());
 club.onclick=()=>{
-  if(crimson){stopSoundtrack();setProfile(false);return}
+  if(theme!=='natsuki'){stopSoundtrack();setProfile('natsuki');return}
   if(scene||reaction.open)return;
   reaction.dataset.stage='natsuki';
   club.setAttribute('aria-expanded','true');
@@ -412,6 +431,36 @@ addEventListener('keydown',e=>{
   if(e.key===' '&&e.target===document.body){e.preventDefault();togglePlay()}
 });
 
+// Keep the hidden head-tap route separate from the two-loop club scene.
+const timeStop=$('#timeStop');
+function enterDio(trigger){
+  if(timeStop.open||scene||theme!=='natsuki')return;
+  const reveal=()=>{
+    setProfile('dio');
+    if($('.profile').hidden)mode('');
+  };
+  if(!enabled){
+    reveal();
+    club.focus({preventScroll:true});
+    return;
+  }
+  const box=trigger.getBoundingClientRect();
+  timeStop.style.setProperty('--x',(box.left+box.width/2)+'px');
+  timeStop.style.setProperty('--y',(box.top+box.height/2)+'px');
+  timeStop.showModal();
+  refresh();
+  // Change the underlying page while the gold wave covers it. Escape
+  // before the reveal cancels just this transition, leaving music intact.
+  const swap=setTimeout(()=>{if(timeStop.open)reveal()},reduce?140:760);
+  const finish=setTimeout(()=>timeStop.close(),reduce?340:1350);
+  timeStop.onclose=()=>{
+    clearTimeout(swap);
+    clearTimeout(finish);
+    refresh();
+    if(theme==='dio')club.focus({preventScroll:true});
+  };
+}
+
 // The 30 fps clip changes expression at frame 119. The red flash belongs
 // to the first frame of the reaction, never to the repeating idle motion.
 function setupNatsuki(){
@@ -463,7 +512,8 @@ function setupNatsuki(){
   }
   function refreshFigure(){
     cancelAnimationFrame(raf);
-    figure.hidden=crimson||!$('.listening').hidden;
+    figure.hidden=theme!=='natsuki'||!$('.listening').hidden;
+    if(timeStop.open&&!figure.hidden)return;
     if(figure.hidden||document.hidden){
       reset(performance.now());
       return;
@@ -473,7 +523,13 @@ function setupNatsuki(){
     draw();
   }
   head.onclick=()=>{
-    if(angry)return;
+    if(figure.hidden||timeStop.open||scene)return;
+    // Check elapsed time too, in case the last frame was delayed.
+    if(angry&&performance.now()-started<madFrames*1000/fps){
+      reset(performance.now());
+      enterDio(head);
+      return;
+    }
     angry=true;
     previous=undefined;
     started=performance.now();
@@ -495,7 +551,7 @@ const sky=$('#ambience'),field=$('#petalField'),front=$('#trails');
 const bg=sky.getContext('2d'),fg=front.getContext('2d');
 let w=0,h=0,wisps=[],last=0,loopId=0;
 const settings=['petals','stars','trail','showSticker'];
-// Start both themes with motion on. Changes in fx apply until the next page load.
+// Start every theme with motion on. Changes in fx apply until the next page load.
 let enabled=true;
 const refreshNatsuki=setupNatsuki();
 const petalSpeed=$('#petalSpeed'),petalToggle=$('#petals');
@@ -577,13 +633,13 @@ function refresh(){
   sky.hidden=!enabled||!$('#stars').checked;
   for(const dot of glints)dot.hidden=sky.hidden;
   const visible=enabled&&petalToggle.checked;
-  const rate=visible&&!document.hidden?Number(petalSpeed.value):0;
+  const rate=visible&&!document.hidden&&!timeStop.open?Number(petalSpeed.value):0;
   for(const {node,motion} of flakes){
     node.hidden=!visible;
     setMotionRate(motion,rate);
   }
-  if(crimson&&!clockHands)clockHands=createBackgroundClock();
-  for(const hand of clockHands||[])setMotionRate(hand,crimson?rate:0);
+  if(theme==='diavolo'&&!clockHands)clockHands=createBackgroundClock();
+  for(const hand of clockHands||[])setMotionRate(hand,theme==='diavolo'?rate:0);
   if(!enabled||!$('#trail').checked){
     wisps=wisps.filter(p=>p.heart);
     if(!wisps.length)fg.clearRect(0,0,w,h);
@@ -606,7 +662,8 @@ function star(c,x,y,r){
 }
 function seedStars(){
   bg.save();
-  bg.fillStyle=crimson?'#ffe6b4':'#fff0f9';
+  bg.clearRect(0,0,w,h);
+  bg.fillStyle=theme==='natsuki'?'#fff0f9':'#ffe6b4';
   bg.shadowColor='#fff1f6';bg.shadowBlur=5;
   const count=Math.round(Math.min(280,Math.max(70,w*h/6400)));
   while(glints.length)glints.pop().remove();
@@ -680,7 +737,7 @@ function render(now){
     const fade=Math.min(1,(p.end-now)/p.life);
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     fg.save();fg.globalAlpha=fade;fg.fillStyle=p.color;
-    if(p.heart&&!crimson){
+    if(p.heart&&theme!=='diavolo'){
       fg.translate(p.x,p.y);fg.rotate(p.vx/200);fg.scale(p.r,p.r);fg.fill(heart);
     }else star(fg,p.x,p.y,p.r*fade);
     fg.restore();
@@ -689,8 +746,8 @@ function render(now){
 }
 function burst(el){
   const b=el.getBoundingClientRect();
-  if(reduce){toast(crimson?'✦':'♡');return}
-  const palette=crimson?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
+  if(reduce){toast(theme==='diavolo'?'✦':'♡');return}
+  const palette=theme==='dio'?['#73ffb9','#ffe391']:theme==='diavolo'?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
   for(let i=0;i<13;i++){
     const life=random(650,1350);
     wisps.push({heart:true,x:b.x+b.width/2,y:b.y+b.height/2,r:random(3,10),vx:random(-120,120),vy:random(-190,-55),life,end:performance.now()+life,color:palette[i%2]});
@@ -703,7 +760,7 @@ let moved=0;
 addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||!enabled||!$('#trail').checked||e.timeStamp-moved<30||$('dialog[open]'))return;
   moved=e.timeStamp;
-  wisps.push({x:e.clientX,y:e.clientY,r:random(2,7),vx:random(-14,14),vy:random(15,44),life:440,end:performance.now()+440,color:crimson?'#ffce82':Math.random()<.5?'#ffb2cd':'#fff7ff'});
+  wisps.push({x:e.clientX,y:e.clientY,r:random(2,7),vx:random(-14,14),vy:random(15,44),life:440,end:performance.now()+440,color:theme==='dio'?(Math.random()<.5?'#72ffc4':'#ffe28b'):theme==='diavolo'?'#ffce82':Math.random()<.5?'#ffb2cd':'#fff7ff'});
   if(wisps.length===1)render(performance.now());
 });
 size();
