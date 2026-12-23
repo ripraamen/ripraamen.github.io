@@ -392,9 +392,11 @@ for(let i=0;i<27;i++){
   $('.equalizer').append(bar);
 }
 function mode(view){
+  $('main').dataset.view=view;
   $('.profile').hidden=!!view;
   $('.listening').hidden=view!=='listen';
   $('.player').hidden=view==='scene';
+  refreshNatsuki();
   $('.exit').hidden=!view;
   if(view)$('.exit').focus({preventScroll:true});
 }
@@ -411,7 +413,71 @@ addEventListener('keydown',e=>{
   if(e.key===' '&&e.target===document.body){e.preventDefault();togglePlay()}
 });
 
-// Only the short-lived pointer and heart effects need a JS animation loop.
+// Each transparent sheet has eight columns. The first 17 angry frames are
+// the original 30 fps red flash and tilt. Play them only on a new head tap.
+function setupNatsuki(){
+  const figure=$('#natsuki'),head=$('#natsukiHead'),speech=$('#natsuki [role=status]');
+  const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const idle=new Image(),mad=new Image();
+  const flash=17,frames=56,frameMs=1000/15;
+  let angry=false,started=0,tick,fade;
+  function draw(restart=false){
+    clearTimeout(tick);
+    if(!figure.isConnected||figure.hidden||document.hidden)return;
+    const sheet=angry?mad:idle;
+    if(!sheet.naturalWidth||!sheet.complete)return;
+    let frame=angry?flash:0;
+    const animate=enabled&&!reduce;
+    let delay;
+    if(animate){
+      const elapsed=restart?0:performance.now()-started;
+      const intro=frame*frameMs/2;
+      const inFlash=elapsed<intro;
+      const interval=inFlash?frameMs/2:frameMs;
+      const time=inFlash?elapsed:elapsed-intro;
+      const step=Math.floor(time/interval);
+      if(inFlash){
+        frame=step;
+      }else{
+        // Reverse at each end to join the clip without a jump in the hair or eyes.
+        const last=frames-1-frame;
+        frame+=last-Math.abs(step%(2*last)-last);
+      }
+      delay=interval-time%interval;
+    }
+    const size=canvas.width;
+    ctx.clearRect(0,0,size,size);
+    ctx.drawImage(sheet,frame%8*size,Math.floor(frame/8)*size,size,size,0,0,size,size);
+    // Start the clock after the first draw, even on a slow decode.
+    if(restart)started=performance.now();
+    if(animate)tick=setTimeout(draw,Math.ceil(delay));
+  }
+  function setMood(next){
+    clearTimeout(fade);
+    angry=next;
+    draw(true);
+    head.setAttribute('aria-pressed',String(angry));
+    figure.classList.toggle('speaking',angry);
+    speech.textContent=angry?"Don't touch me loser":'';
+    if(angry)fade=setTimeout(()=>figure.classList.remove('speaking'),3000);
+  }
+  head.onclick=()=>setMood(!angry);
+  function refreshFigure(){
+    figure.hidden=crimson||!$('.listening').hidden;
+    head.disabled=!(idle.complete&&idle.naturalWidth&&mad.complete&&mad.naturalWidth);
+    if(figure.hidden&&angry)setMood(false);
+    else draw();
+  }
+  idle.onload=mad.onload=refreshFigure;
+  idle.onerror=mad.onerror=()=>{clearTimeout(tick);figure.remove()};
+  idle.src='natsuki-idle.webp';
+  mad.src='natsuki-mad.webp';
+  mad.decode?.().catch(()=>{});
+  return refreshFigure;
+}
+const refreshNatsuki=setupNatsuki();
+
+// Pointer and heart effects.
 // Stars are painted once. Each petal has a compositor-friendly transform track.
 const sky=$('#ambience'),field=$('#petalField'),front=$('#trails');
 const bg=sky.getContext('2d'),fg=front.getContext('2d');
@@ -492,6 +558,7 @@ function setMotionRate(motion,rate){
   if(motion.playState!=='running')motion.play();
 }
 function refresh(){
+  refreshNatsuki();
   $('#effects').setAttribute('aria-pressed',String(enabled));
   $('.sticker').hidden=!$('#showSticker').checked;
   sky.hidden=!enabled||!$('#stars').checked;
