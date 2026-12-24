@@ -434,7 +434,7 @@ function mode(view){
   $('.profile').hidden=!!view;
   $('.listening').hidden=view!=='listen';
   $('.player').hidden=view==='scene';
-  refreshNatsuki();
+  refresh();
   $('.exit').hidden=!view;
   if(view)$('.exit').focus({preventScroll:true});
 }
@@ -823,6 +823,131 @@ for(const opt of settings){
     refresh();
   };
 }
+// Player stickers use the original artwork in its native coordinates.
+// The head pivots at the neck, leaving the seated pose on the player rim.
+function setupSeat(){
+  const seat=$('.player .seat'),canvas=seat.querySelector('canvas'),ctx=canvas.getContext('2d');
+  if(!ctx||typeof Path2D==='undefined')return ()=>{};
+  // Each eye has a clipping outline, two corners and a vertical travel distance.
+  const poses={
+    natsuki:{
+      img:$('#natsukiSeat'),neck:[141,194],
+      body:new Path2D('M116 205L125 191H165L182 206H288V343H0V207Z'),
+      head:new Path2D('M0 0H288V202H177L164 191Q140 198 123 195L117 202H0Z'),
+      eyes:[
+        [new Path2D('M88 136Q106 126 122 134L122 162L100 163Q92 153 88 136'),89,141,121,141,19],
+        [new Path2D('M154 137L175 127L186 130L188 134L186 161L155 161Z'),155,141,188,139,19]
+      ],
+      skin:'#fdf7e8',lash:'#361629'
+    },
+    diavolo:{
+      img:$('#diavoloSeat'),neck:[119,142],
+      body:new Path2D('M0 199H82L93 188L70 164L90 146L106 140H155L163 165L171 178L181 205H225V321H0Z'),
+      head:new Path2D('M0 0H225V199H178L164 178L145 188L160 170Q143 178 120 181L143 164Q121 168 108 166L129 155L122 140Q109 145 101 142L107 169L102 195L83 202H0Z'),
+      hand:new Path2D('M65 157L76 148L86 149L94 157L107 166L108 180L101 194L84 188L80 178L68 173Z'),
+      eyes:[
+        [new Path2D('M78 111Q89 107 98 115L90 127L81 122Z'),78,116,97,115,9],
+        [new Path2D('M111 110Q116 106 119 95Q133 84 141 94L140 108L125 117Z'),111,109,140,95,13]
+      ],
+      skin:'#f5d9bf',lash:'#341629'
+    }
+  };
+  function layer(img,shape){
+    ctx.save();ctx.clip(shape);ctx.drawImage(img,0,0);ctx.restore();
+  }
+  function eyelids(pose,amount){
+    if(!amount)return;
+    for(const [mask,x,y,x2,y2,depth] of pose.eyes){
+      ctx.save();ctx.clip(mask);
+      if(pose===poses.diavolo){
+        const shade=ctx.createLinearGradient(x,y-depth*.5,x2,y2+depth*2);
+        shade.addColorStop(0,'#b57966');
+        shade.addColorStop(.48,pose.skin);
+        shade.addColorStop(1,'#eda982');
+        ctx.fillStyle=shade;
+      }else ctx.fillStyle=pose.skin;
+      // The upper lid sweeps down while the lower lid rises to meet it.
+      const a=depth*.55*amount,b=depth*(1.3-.75*amount);
+      const mid=(x+x2)/2,curve=(y+y2)/2+depth*(1.6*amount-.65);
+      ctx.beginPath();ctx.moveTo(x-4,y+a);ctx.quadraticCurveTo(mid,curve,x2+3,y2+a);
+      ctx.lineTo(x2+4,y2-22);ctx.lineTo(x-4,y-22);ctx.fill();
+      ctx.beginPath();ctx.moveTo(x-4,y+b);ctx.quadraticCurveTo(mid,curve+4*depth*(1-amount),x2+4,y2+b);
+      ctx.lineTo(x2+4,y2+26);ctx.lineTo(x-4,y+26);ctx.fill();
+      ctx.fillStyle=pose.lash;
+      ctx.beginPath();ctx.moveTo(x,y+a-1);
+      ctx.quadraticCurveTo(mid,curve-3,x2,y2+a-1);
+      ctx.quadraticCurveTo(mid,curve+4.5,x,y+a-1);ctx.fill();
+      ctx.restore();
+    }
+  }
+  function draw(pose,nod,blink){
+    const [x,y]=pose.neck;
+    const angle=pose===poses.diavolo?-.065:.047;
+    const dip=pose===poses.diavolo?7:9;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(nod===0&&blink===0){ctx.drawImage(pose.img,0,0);return}
+    layer(pose.img,pose.body);
+    ctx.save();
+    ctx.translate(x,y+dip*nod);ctx.rotate(nod*angle);ctx.translate(-x,-y);
+    layer(pose.img,pose.head);
+    eyelids(pose,blink);
+    ctx.restore();
+    if(pose.hand)layer(pose.img,pose.hand);
+  }
+
+  // At rest only a timer for the next blink is needed. Wait for
+  // actual playback so loading, failed play requests and voice clips stay still.
+  let pose,song,rate=0,phase=0,strength=0,previous,nextBlink,raf,timer;
+  function tick(now){
+    const dt=Math.min(80,Math.max(0,now-previous));
+    previous=now;
+    const speed=song===audio&&!audio.paused&&!audio.ended?rate:0;
+    if(speed){
+      strength=Math.min(1,strength+dt/180);
+      phase=(phase+dt*speed/2150)%1;
+    }else{
+      strength=Math.max(0,strength-dt/190);
+      if(!strength)phase=0;
+    }
+    const nod=(1-Math.cos(2*Math.PI*phase))*.5*strength;
+    if(now>=nextBlink+215)nextBlink=now+random(3100,5700);
+    const elapsed=now-nextBlink;
+    const blink=ease(0,76,elapsed)*(1-ease(106,215,elapsed));
+    draw(pose,nod,blink);
+    if(speed||strength||elapsed>=0)raf=requestAnimationFrame(tick);
+    else timer=setTimeout(()=>{raf=requestAnimationFrame(tick)},-elapsed);
+  }
+  function sync(newRate=rate){
+    rate=newRate;
+    clearTimeout(timer);cancelAnimationFrame(raf);
+    const next=poses[theme];
+    const active=next&&next.img.naturalWidth&&enabled&&!document.hidden&&!frost.open&&!$('.player').hidden;
+    canvas.hidden=!active;
+    seat.classList.toggle('ready',!!active);
+    if(!active){pose=null;return}
+    const now=performance.now();
+    if(next!==pose){
+      pose=next;
+      canvas.width=pose.img.naturalWidth;
+      canvas.height=pose.img.naturalHeight;
+      previous=now;strength=phase=0;
+      nextBlink=now+random(1800,3600);
+    }
+    tick(now);
+  }
+  for(const {img} of Object.values(poses))img.addEventListener('load',()=>sync());
+  for(const {audio:track} of [natsukiTrack,diavoloTrack]){
+    track.addEventListener('playing',()=>{
+      if(audio===track&&!track.paused){song=track;sync()}
+    });
+    for(const event of ['pause','waiting','ended','emptied','error']){
+      track.addEventListener(event,()=>{if(song===track){song=null;sync()}});
+    }
+  }
+  return sync;
+}
+const refreshSeat=setupSeat();
+
 // Build the large background clock once. Keep the entrance clock and favicon static assets.
 function createBackgroundClock(){
   const backdrop=$('.sky');
@@ -897,6 +1022,7 @@ function refresh(){
   for(const dot of glints)dot.hidden=sky.hidden;
   const visible=enabled&&petalToggle.checked;
   const rate=visible&&!document.hidden&&!frost.open?Number(petalSpeed.value):0;
+  refreshSeat(rate);
   for(const {node,motion} of flakes){
     node.hidden=!visible;
     setMotionRate(motion,rate);

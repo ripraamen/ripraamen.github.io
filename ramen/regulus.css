@@ -56,7 +56,7 @@ body.regulus{--muted:#deefff;--line:#cfecff50;--pink:#9ceaff;color:#f8fdff}
 #club:hover .ice-icon{transform:scale(1.1) rotate(-10deg)}
 .regulus .sticker{width:clamp(70px,7.5vw,126px);max-width:13svh;filter:drop-shadow(0 4px 9px #05163388)}
 .regulus .chibi{aspect-ratio:497/887;background:url(regulus-profile.png) 88% center / 356.94% 100% no-repeat}
-.regulus .player::after{
+.regulus .player .seat{
   width:calc(var(--seat-width) * 1.25);aspect-ratio:4/5;transform:translate(-22%,-73%);
   background:url(knife-toss.webp) center/contain no-repeat;
 }

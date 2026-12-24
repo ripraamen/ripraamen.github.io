@@ -15,9 +15,9 @@
 <link rel="preload" href="regulus-poses.webp" as="image" fetchpriority="low">
 <link rel="preload" href="regulus-mad.webp" as="image" fetchpriority="low">
 <link rel="stylesheet" href="style.css?v=natsuki2">
-<link rel="stylesheet" href="diavolo.css?v=natsuki2">
-<link rel="stylesheet" href="regulus.css?v=ice1">
-<script src="ramen.js?v=ice1" defer></script>
+<link rel="stylesheet" href="diavolo.css?v=seat1">
+<link rel="stylesheet" href="regulus.css?v=seat1">
+<script src="ramen.js?v=seat1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -122,6 +122,11 @@
 <button class="sticker" aria-label="Natsuki sticker" title="Natsuki-chan"><span class="chibi" role="img" aria-label="Natsuki chibi sticker"></span><svg><use href="#i-heart"/></svg></button>
 </main>
 <section class="glass player" aria-label="Music player">
+  <span class="seat" aria-hidden="true">
+    <img id="natsukiSeat" src="natsuki-seated.webp" alt="" width="288" height="343">
+    <img id="diavoloSeat" src="diavolo-seated.webp" alt="" width="225" height="321">
+    <canvas id="seatArt" hidden></canvas>
+  </span>
   <audio id="music" preload="metadata" loop src="better-off-alone-x-clarity.mp3"></audio>
   <audio id="diavoloMusic" preload="none" loop src="black-hole-sun-indexed.mp3"></audio>
   <audio id="regulusMusic" preload="none" loop src="bleed-slowed.mp3"></audio>
