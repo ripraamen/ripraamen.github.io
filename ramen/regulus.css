@@ -1,0 +1,113 @@
+/* Lion’s Heart */
+html:has(body.regulus){background:#092349}
+body.regulus{--muted:#deefff;--line:#cfecff50;--pink:#9ceaff;color:#f8fdff}
+.regulus .sky{
+  background:
+    radial-gradient(ellipse 75% 88% at 99% -5%,#fff 0%,#d9f6ffad 26%,transparent 74%),
+    radial-gradient(ellipse 81% 95% at 3% 10%,#1987f1a6,#2759b177 46%,transparent 82%),
+    radial-gradient(ellipse 77% 60% at 42% 110%,#03132fee,transparent),
+    linear-gradient(148deg,#0d3d91 4%,#416eaa 41%,#345387 58%,#0a1e42 94%);
+}
+#lionHeart{
+  display:none;position:absolute;left:84%;top:39%;width:max(37rem,54vw);aspect-ratio:1;
+  transform:translate(-50%,-50%);opacity:.36;pointer-events:none;
+}
+.regulus #lionHeart{display:block}
+#lionHeart>div{position:absolute;inset:0;background:center/contain no-repeat}
+#lionHeart .crystal{inset:19%;background-image:url(lion-heart.svg);opacity:.36}
+#lionHeart .orbit{background-image:url(halo.svg)}
+#lionHeart .inner{inset:10%;opacity:.42}
+.regulus #petalField .twinkle{background:#dafcff}
+.regulus #petalField i:not(.twinkle){
+  background:conic-gradient(from 156deg at 44% 55%,#e9feff,#a4dcff 32%,white 33%,#e1fcff 54%,#609ffb 55%,#b3f3ff 84%,#598bd2 85%);
+  clip-path:polygon(0 49%,39% 23%,100% 43%,54% 81%,33% 76%);
+}
+.regulus #petalField i:nth-child(3n):not(.twinkle){clip-path:polygon(0 55%,28% 32%,100% 20%,35% 76%)}
+.regulus .card,.regulus .player,.regulus #panel{
+  background:
+    radial-gradient(76% 122% at 5% -26%,#75c7ff55,transparent 77%) padding-box,
+    linear-gradient(129deg,#224e88ec,#163964ec 46%,#0f274af4 80%,#183052ed) padding-box,
+    linear-gradient(129deg,#e7feffed,#85ceff66 41%,#a9c4f788 78%,#efffffee) border-box;
+  box-shadow:0 22px 66px -18px #000d37ad,inset 0 1px 0 #effbff2b;
+}
+.regulus .card:before,.regulus .card:after{border-color:#bcf1ff}
+.regulus #portrait{background:#1d4970;border-color:#daf9ffbb;box-shadow:0 5px 20px #07132f55,0 0 26px #96ddff4a}
+.regulus #portrait:before{background:conic-gradient(from 10deg,#fff,transparent 62deg,#a9ddff 154deg,#fff 223deg,transparent 299deg,#fff)}
+.regulus .avatar{background:white url(regulus-profile.png) 5.8% 47% / 230.39% 115.19% no-repeat}
+.regulus .glint{filter:drop-shadow(0 0 7px #8fcaff)}
+.regulus .glint:before,.regulus .equalizer i{background:#deffff}
+.regulus h1{background-image:linear-gradient(109deg,#fff 4%,#d8f5ff 44%,#72cbff);filter:drop-shadow(0 2px 14px #88e5ff42)}
+.regulus #heart,.regulus .sticker svg{color:#dcffff;filter:drop-shadow(0 0 6px #87e0ffbd)}
+.regulus #heart svg{width:64%;height:auto}
+.regulus :is(.account,.artist,.online,.go,.outside,.timeline,#club,.quote){color:#deefff}
+.regulus :is(.square,.socials .square,#club b,#repeat[aria-pressed=true]){color:#cbf4ff}
+.regulus .outside{text-shadow:0 1px 6px #001336}
+.regulus .featured>a{background:linear-gradient(140deg,#dff4ff1a,#0615311a)}
+.regulus .badge{background:linear-gradient(145deg,#5fb2ff,#1260ae 68%,#134274);border-color:#c5e9ff99}
+.regulus .featured a+a .badge{background:linear-gradient(140deg,#e0f6ff63,#a8cdff13 86%);border-color:#d6e9ff87}
+.regulus :is(.featured a,.square):hover{border-color:#c9edffba;background-color:#70bcfd25;box-shadow:0 6px 18px #091f4c5c}
+.regulus .socials svg{filter:drop-shadow(0 0 7px #85c8ff66)}
+.regulus footer{border-color:#d3f1ff35}
+.ice-icon{
+  width:38px;aspect-ratio:1;flex:none;border-radius:50%;
+  background:url(lion-heart.svg) center/82% no-repeat,linear-gradient(135deg,#557bc2,#082754 80%);
+  box-shadow:0 0 0 1px #b1e6ffbf,0 0 14px #45d4ff4d;transition:transform .3s var(--ease);
+}
+#club:hover .ice-icon{transform:scale(1.1) rotate(-10deg)}
+.regulus .sticker{width:clamp(70px,7.5vw,126px);max-width:13svh;filter:drop-shadow(0 4px 9px #05163388)}
+.regulus .chibi{aspect-ratio:497/887;background:url(regulus-profile.png) 88% center / 356.94% 100% no-repeat}
+.regulus .player::after{
+  width:calc(var(--seat-width) * 1.25);aspect-ratio:4/5;transform:translate(-22%,-73%);
+  background:url(knife-toss.webp) center/contain no-repeat;
+}
+.regulus :is(#toast,.socials a:after,#petalSpeed,.exit){background:#172e52}
+.regulus #options input:checked,.regulus #shareBox button{background:#88d7ff;color:#102c58}
+.regulus #play{color:#dbf5ff;border-color:#a9d9ffaa}
+.regulus #seek{--thumb:#d0ffff;--bar:linear-gradient(to right,#e7ffff,#7acdff) no-repeat 0 center/var(--fill) 4px,linear-gradient(#dbf6ff44,#dbf6ff44) no-repeat center/100% 4px}
+.regulus #vol{--bar:linear-gradient(90deg,#fff,#94deff 46%,#458efa)}
+.regulus .vinyl{box-shadow:0 0 0 1px #acdaff70,0 0 0 12px #87d5ff14,0 0 70px #67c2fa66}
+.regulus .cover img,.regulus .vinyl img{background:radial-gradient(ellipse at 40% 30%,#4865a3,#05122c 83%);padding:7%}
+.regulus .cover svg{outline-color:#14315a}
+.regulus #natsuki canvas{filter:drop-shadow(0 5px 13px #09244d52)}
+/* Keep a matching frame visible on slow connections while the full take decodes. */
+#arrival.waiting,.regulus #natsuki canvas.waiting{background:url(regulus-poses.webp) left center/200% 100% no-repeat}
+#arrival.waiting,.regulus #natsuki canvas.waiting.angry{background-position:right center}
+.regulus #natsuki [role=status]{color:#133667;background:#f5fdff;border-color:#b0e5ff;box-shadow:0 4px 0 #477cbc,0 7px 18px #0b215844}
+.regulus #natsuki [role=status]::after{background:#f5fdff}
+.regulus dialog::backdrop{background:#0717339c}
+@media(max-width:999px){
+  #lionHeart{width:max(490px,85vw);left:78%;top:17%}
+  .regulus #natsuki:not([hidden]) ~ .sticker{width:53px}
+}
+@media(max-width:535px){
+  .regulus #natsuki:not([hidden]) ~ .sticker{width:44px}
+  .ice-icon{width:33px}
+  .regulus #series{font-size:clamp(.625rem,2.82vw,.72rem)}
+}
+
+/* Full-screen entrance. The three layers are driven by the voice clip. */
+body:has(#frost[open]){overflow:hidden}
+body:has(#frost[open]) .twinkle{animation-play-state:paused!important}
+#frost{
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;
+  max-width:none;max-height:none;width:100%;height:100%;background:transparent;
+  overflow:hidden;outline:none;--in:0;--out:1;
+}
+#frost::backdrop{background:none;backdrop-filter:none}
+#frost::before{
+  content:"";position:absolute;inset:0;opacity:calc(var(--in) * var(--out));
+  background:radial-gradient(ellipse at 50% 46%,#3879ae55,#091631c9 68%,#081124ed);
+  backdrop-filter:blur(12px) saturate(.6);
+}
+#arrival{
+  position:absolute;inset:50% auto auto 50%;width:min(88vw,61svh,465px);height:auto;
+  opacity:var(--in);transform:translate(-50%,-44%) scale(var(--zoom,1));
+  mask-image:linear-gradient(#000 76%,transparent);filter:drop-shadow(0 0 24px #a8eaff54)
+}
+#iceCaption{
+  position:absolute;bottom:min(81%,50% + min(43vw,29svh,222px));left:50%;transform:translateX(-50%);
+  font-size:clamp(1rem,3.6vw,1.65rem);text-align:center;font-weight:730;letter-spacing:-.034em;
+  text-wrap:balance;width:min(92vw,540px);line-height:1.26;color:white;margin:0;
+  z-index:1;text-shadow:0 2px 7px #041b40,0 0 18px #8ee5ff9c;
+}
+#iceStorm{position:absolute}

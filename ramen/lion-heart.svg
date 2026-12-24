@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+ <defs>
+  <linearGradient id="ice" x1="20" y1="18" x2="87" y2="100" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#fff"/><stop offset=".45" stop-color="#9deeff"/><stop offset=".85" stop-color="#3884ef"/><stop offset="1" stop-color="#daffff"/>
+  </linearGradient>
+  <linearGradient id="glacier" x2=".8" y2="1">
+   <stop stop-color="#abfcff"/><stop offset=".54" stop-color="#57b7ff"/><stop offset="1" stop-color="#1051bf"/>
+  </linearGradient>
+  <g id="half">
+   <path d="M60 31 42 17l-21 4L7 40l4 23 49 46Z" fill="url(#ice)"/>
+   <path d="m7 40 14-19 4 21Z" fill="#b7ffff"/>
+   <path d="m7 40 18 2-14 21Z" fill="#659ce8"/>
+   <path d="m21 21 21-4-17 25Z" fill="#fff"/>
+   <path d="M42 17 25 42l18-9 17-2Z" fill="#c3f5ff"/>
+   <path d="M25 42 11 63l24 8Z" fill="#aef6ff"/>
+   <path d="m11 63 24 8 25 38Z" fill="#4680df"/>
+   <path d="M35 71 25 42l35 22Z" fill="#e0fcff"/>
+   <path d="m35 71 25-7v45Z" fill="url(#glacier)"/>
+   <path d="m25 42 18-9 17 31Z" fill="#71caff"/>
+   <path d="m43 33 17-2v33Z" fill="#acfbff"/>
+   <path d="M60 31 42 17l-21 4L7 40l4 23 49 46M21 21l4 21 35 22-25 7-24-8 14-21 18-9 17-2M25 42l10 29 25 38" stroke="white" stroke-opacity=".72" stroke-width="1.25"/>
+  </g>
+ </defs>
+ <use href="#half"/><use href="#half" transform="translate(120 0) scale(-1 1)"/>
+ <path d="m60 31 18-14-1 16-17 31v45l25-38 10-29-35 22Z" fill="#3857ce" opacity=".21"/>
+ <path d="m36 8 3.5 15L52 26l-12.5 3.5L36 44l-3-14.5L20 26l13-3zm58 47 2 9 8 2-8 2-2 9-2-9-8-2 8-2Z" fill="white"/>
+</svg>

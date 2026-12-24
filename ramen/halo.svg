@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#ecfcff">
+ <defs>
+  <g id="gem">
+   <path d="M300 6 310 42 300 80 290 42Z" fill="#b6edff" fill-opacity=".38"/>
+   <path d="M300 6v74l-10-38Z" fill="#e7ffff" opacity=".75"/>
+   <path d="m276 40 24 10 24-10m-38 6 14 49 14-49"/>
+   <path d="M300 103 304 111 300 119 296 111Z" fill="#fff"/>
+  </g>
+  <g id="arc">
+   <use href="#gem"/><use href="#gem" transform="rotate(30 300 300)"/>
+   <use href="#gem" transform="rotate(60 300 300)"/>
+   <path d="M300 41Q345 163 430 76Q407 198 524 170Q437 258 559 300" opacity=".6"/>
+   <path d="M300 41 450 150 559 300" stroke-opacity=".6"/>
+  </g>
+ </defs>
+ <circle cx="300" cy="300" r="253"/><circle cx="300" cy="300" r="259" stroke-width="2"/>
+ <circle cx="300" cy="300" r="265" stroke-dasharray="1.7 11.31" stroke-width="3"/>
+ <circle cx="300" cy="300" r="211"/><circle cx="300" cy="300" r="206" stroke-width=".6"/>
+ <use href="#arc"/><use href="#arc" transform="rotate(90 300 300)"/>
+ <use href="#arc" transform="rotate(180 300 300)"/><use href="#arc" transform="rotate(270 300 300)"/>
+</svg>
