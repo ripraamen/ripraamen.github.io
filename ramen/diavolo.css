@@ -180,7 +180,7 @@ body:has(#reaction[open]) {overflow:hidden}
 }
 /* Keep the original quarter turn, then accelerate into the wipe. */
 #reaction:is([data-stage=diavolo],[data-stage=erase]) .dial {
-  animation:clockSpin 3.44s linear both !important;
+  animation:clockSpin 3.88s linear both !important;
   scale:1;
 }
 #reaction[data-stage=erase] .dial {scale:1.09;opacity:.7;transition-duration:.45s}

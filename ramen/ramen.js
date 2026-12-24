@@ -258,9 +258,10 @@ function setProfile(name){
   }
 }
 
-// Two GIF loops, then Diavolo at 4.270 s. Retain 70% of the previous
-// 4.260 s hold. The new audio mix has the voice at 6.562 s and VFX at 7.252 s.
-const cut=2*16*.12, entrance=cut+.43, erase=entrance+4.26*.70;
+// One shared audio clock keeps both entry paths in sync. Diavolo arrives
+// at 4.27 s. Speech starts with the caption fade at 4.45 s, followed by
+// the King Crimson call at 7.002 s and the time-erase wipe at 7.692 s.
+const cut=2*16*.12, entrance=cut+.43, erase=7.692;
 const frameDuration=1001/24000,impactFrame=11,impact=impactFrame*frameDuration;
 let scene=null;
 
