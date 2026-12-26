@@ -10,14 +10,16 @@
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="natsuki-dunk.png" as="image">
 <link rel="preload" href="diavolo-profile.png" as="image" fetchpriority="low">
+<link rel="preload" href="diavolo-poses.webp" as="image" fetchpriority="low">
+<link rel="preload" href="diavolo-mad.webp" as="image" fetchpriority="low">
 <link rel="preload" href="time-skip.webp" as="image">
 <link rel="preload" href="natsuki-idle.webp?v=2" as="image">
 <link rel="preload" href="regulus-poses.webp" as="image" fetchpriority="low">
 <link rel="preload" href="regulus-mad.webp" as="image" fetchpriority="low">
 <link rel="stylesheet" href="style.css?v=natsuki2">
-<link rel="stylesheet" href="diavolo.css?v=voice1">
+<link rel="stylesheet" href="diavolo.css?v=dia-motion1">
 <link rel="stylesheet" href="regulus.css?v=seat1">
-<script src="ramen.js?v=voice1" defer></script>
+<script src="ramen.js?v=dia-motion1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -156,13 +158,14 @@
     <button id="head" aria-label="Summon Diavolo now" title="Summon Diavolo"></button>
     <div class="diavolo-scene">
       <div class="dial"></div>
-      <div class="boss" role="img" aria-label="Diavolo"></div>
+      <canvas id="diavoloArrival" class="boss" role="img" aria-label="Angry Diavolo" width="360" height="360"></canvas>
     </div>
   </figure>
   <canvas id="timeskip" aria-hidden="true" width="960" height="540" hidden></canvas>
   <canvas id="timeErase" aria-hidden="true" width="1280" height="720" hidden></canvas>
 </dialog>
 <audio id="soundtrack" preload="auto" src="king-crimson-sync.mp3?v=voice1"></audio>
+<audio id="diavoloReply" preload="auto" src="diavolo-reaction.mp3"></audio>
 <audio id="regulusIntro" preload="auto" src="regulus-intro.mp3"></audio>
 <audio id="regulusReply" preload="auto" src="regulus-reaction.mp3"></audio>
 <dialog id="frost" aria-label="Regulus Corneas · Lion’s Heart">

@@ -102,6 +102,23 @@ body.crimson {
   background:url(diavolo-profile.png) 87% 3.23% / 279.91% 218.47% no-repeat;
 }
 .crimson .sticker svg {color:#ffdb8b;filter:drop-shadow(0 0 6px #ff985e)}
+.crimson #natsuki canvas {filter:drop-shadow(0 7px 15px #16051c80)}
+#diavoloArrival.waiting,.crimson #natsuki canvas.waiting {
+  background:url(diavolo-poses.webp) left center / 200% 100% no-repeat;
+}
+#diavoloArrival.waiting,.crimson #natsuki canvas.waiting.angry {background-position:right center}
+.crimson #natsuki [role=status] {
+  background:linear-gradient(112deg,#ad133b,#851746 42%,#52218d);
+  color:#fff9ee;border-color:#ffd596;line-height:1.26;
+  box-shadow:0 4px 0 #651439,0 8px 22px #19072277;
+  text-shadow:0 1px 3px #36082488;
+}
+.crimson #natsuki [role=status]::after {background:#ffd596}
+.crimson #natsuki [role=status]:empty {visibility:hidden}
+@media(max-width:999px) {
+  .crimson main:has(#natsuki:not([hidden])) {padding-top:calc(76px + env(safe-area-inset-top))}
+  .crimson #natsuki [role=status] {max-width:min(80vw,max(185px,var(--size)))}
+}
 .diavolo-icon {
   width:38px;aspect-ratio:1;border-radius:100%;
   background:#280a1b url(diavolo-profile.png) 3.18% 96.4% / 212.54% 212.54% no-repeat;
@@ -185,10 +202,10 @@ body:has(#reaction[open]) {overflow:hidden}
 }
 #reaction[data-stage=erase] .dial {scale:1.09;opacity:.7;transition-duration:.45s}
 .boss {
-  bottom:0;mask-image:linear-gradient(black 69%,#000e 82%,transparent 99%);
+  position:absolute;inset:auto auto 0 50%;
+  mask-image:linear-gradient(black 69%,#000e 82%,transparent 99%);
   filter:drop-shadow(0 10px 18px #08051161);
-  height:92%;aspect-ratio:340/635;left:50%;
-  background:url(diavolo-profile.png) 86.22% 98.06% / 368.82% 197.48% no-repeat;
+  width:91%;height:91%;
   transform:translate(-50%,6%) scale(.92);transition:transform 1.55s var(--ease);
 }
 :is([data-stage=diavolo],[data-stage=erase]) .boss {transform:translate(-50%,0)}

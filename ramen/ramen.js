@@ -13,7 +13,7 @@ function toast(msg){
   noticeId=setTimeout(()=>$('#toast').hidden=true,3300);
 }
 const play=$('#play'),mute=$('#mute'),volume=$('#vol'),seek=$('#seek');
-const soundtrack=$('#soundtrack');
+const soundtrack=$('#soundtrack'),diavoloReply=$('#diavoloReply');
 const natsukiTrack={
   audio:$('#music'),title:$('#title').textContent,artist:$('.artist').textContent,
   cover:$('.cover img').getAttribute('src'),url:$('#title').href,duration:+seek.max
@@ -94,7 +94,7 @@ function setVolume(v){
   volume.setAttribute('aria-valuetext',v+'%');
   mixMusic(musicGain);
   audio.muted=v===0;
-  for(const clip of [soundtrack,intro,reply]){
+  for(const clip of [soundtrack,diavoloReply,intro,reply]){
     clip.volume=v/100;
     clip.muted=v===0;
   }
@@ -265,6 +265,42 @@ const cut=2*16*.12, entrance=cut+.43, erase=7.692;
 const frameDuration=1001/24000,impactFrame=11,impact=impactFrame*frameDuration;
 let scene=null;
 
+// Both clips use 360px cells, with 115 calm frames and 100 angry frames.
+function sheet(filename){
+  const img=new Image();
+  img.src=filename;
+  img.decode?.().catch(()=>{});
+  return img;
+}
+function paintPose(ctx,sheets,angry,index){
+  const image=angry?sheets.mad:sheets.calm,cols=angry?10:11;
+  if(!image.complete||!image.naturalWidth)return false;
+  ctx.clearRect(0,0,360,360);
+  ctx.drawImage(image,index%cols*360,Math.floor(index/cols)*360,360,360,0,0,360,360);
+  return true;
+}
+const arrivalCanvas=$('#diavoloArrival');
+let diavoloSheets;
+function loadDiavolo(){
+  return diavoloSheets??={mad:sheet('diavolo-mad.webp'),calm:sheet('diavolo-idle.webp')};
+}
+function loopTake(step,first,last){
+  if(step<=last)return step;
+  const span=last-first;
+  return first+Math.abs((step-last)%(2*span)-span);
+}
+function paintDiavolo(canvas,angry,step){
+  // Reverse smoothly at the two ends of each take. Play the red flash
+  // (frames 0–4 of the reaction) only once per entrance or tap.
+  const index=angry?loopTake(step,5,99):loopTake(step,0,114);
+  const ctx=canvas.getContext('2d');
+  const ready=paintPose(ctx,loadDiavolo(),angry,index);
+  canvas.classList.toggle('waiting',!ready);
+  canvas.classList.toggle('angry',angry);
+  if(!ready)ctx.clearRect(0,0,360,360);
+  return ready;
+}
+
 const skipCanvas=$('#timeskip'),skipCtx=skipCanvas.getContext('2d'),skipSheet=new Image();
 skipSheet.src='time-skip.webp';
 skipSheet.decode?.().catch(()=>{});
@@ -331,6 +367,10 @@ function updateScene(now){
     if(stage==='diavolo')caption.textContent="Didn't I say you're not supposed to be here?";
     if(stage==='reveal')setProfile('diavolo');
   }
+  if(stage==='diavolo'||stage==='erase'){
+    const step=Math.floor((t-entrance)*30);
+    if(step!==scene.bossFrame&&paintDiavolo(arrivalCanvas,true,step))scene.bossFrame=step;
+  }
   drawSkip(Math.floor((t-cut)*24));
   if(theme!=='diavolo'){
     const duck=Math.max(0,Math.min(1,(t-cut+.54)/.54));
@@ -366,6 +406,7 @@ soundtrack.addEventListener('ended',()=>finishScene());
 club.onclick=()=>{
   if(theme!=='natsuki'){stopSoundtrack();setProfile('natsuki');return}
   if(scene||reaction.open)return;
+  loadDiavolo();
   reaction.dataset.stage='natsuki';
   club.setAttribute('aria-expanded','true');
   reactionGif.src='natsuki-reaction.gif';
@@ -549,24 +590,13 @@ const attitude=3.34,change=4.04,clearIce=4.60;
 let frostScene=null,regulusSheets=null;
 function loadRegulus(){
   if(regulusSheets)return regulusSheets;
-  function sheet(filename){
-    const img=new Image();
-    img.src=filename;
-    img.decode?.().catch(()=>{});
-    return img;
-  }
   const mad=sheet('regulus-mad.webp'),calm=sheet('regulus-idle.webp');
   sheet('regulus-profile.png');
   sheet('knife-toss.webp');
   return regulusSheets={mad,calm};
 }
 function regFrame(ctx,angry,index){
-  const {calm,mad}=loadRegulus();
-  const image=angry?mad:calm,cols=angry?10:11;
-  if(!image.complete||!image.naturalWidth)return false;
-  ctx.clearRect(0,0,360,360);
-  ctx.drawImage(image,index%cols*360,Math.floor(index/cols)*360,360,360,0,0,360,360);
-  return true;
+  return paintPose(ctx,loadRegulus(),angry,index);
 }
 function revealIce(){
   if(theme==='regulus')return;
@@ -705,11 +735,71 @@ function drawRegulus(){
   }
 }
 
+// The MP3 is the clock for the profile reaction. A stalled voice holds its
+// frame, and the 'ended' event returns control to the idle animation.
+function setupDiavolo(figure,canvas,speech){
+  let idleStart=null,line=null,raf,previous;
+  function draw(){
+    cancelAnimationFrame(raf);
+    if(theme!=='diavolo'||figure.hidden||document.hidden)return;
+    const now=performance.now();
+    idleStart??=now;
+    let seconds=(now-idleStart)/1000;
+    if(line)seconds=line.fallback?(now-line.start)/1000:diavoloReply.currentTime;
+    const step=Math.floor(seconds*30);
+    if(previous!==step&&paintDiavolo(canvas,!!line,step))previous=step;
+    if(line||enabled)raf=requestAnimationFrame(draw);
+  }
+  function finish(){
+    if(!line)return;
+    clearTimeout(line.timer);
+    line=null;
+    diavoloReply.pause();
+    figure.classList.remove('speaking');
+    speech.textContent='';
+    mixMusic(1);
+    idleStart=null;
+    previous=undefined;
+    draw();
+  }
+  function fallback(){
+    if(!line||line.fallback)return;
+    // Keep the caption readable even when audio is blocked by the browser.
+    line.fallback=true;
+    line.start=performance.now()-diavoloReply.currentTime*1000;
+    line.timer=setTimeout(finish,Math.max(0,3448-diavoloReply.currentTime*1000));
+  }
+  diavoloReply.addEventListener('ended',finish);
+  diavoloReply.addEventListener('error',fallback);
+  function react(){
+    if(line)return;
+    stopSoundtrack();
+    const current=line={};
+    previous=undefined;
+    diavoloReply.currentTime=0;
+    mixMusic(.18);
+    speech.textContent='don’t touch me you impudent wrench';
+    figure.classList.add('speaking');
+    diavoloReply.play()?.catch(()=>{if(line===current)fallback()});
+    draw();
+  }
+  function leave(){
+    if(idleStart===null&&!line)return;
+    finish();
+    cancelAnimationFrame(raf);
+    idleStart=null;
+    previous=undefined;
+    canvas.classList.remove('waiting','angry');
+  }
+  return {draw,react,leave};
+}
+
 // The 30 fps clip changes expression at frame 119. The red flash belongs
 // to the first frame of the reaction, never to the repeating idle motion.
 function setupNatsuki(){
   const figure=$('#natsuki'),head=$('#natsukiHead'),speech=$('#natsuki [role=status]');
   const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const diavolo=setupDiavolo(figure,canvas,speech);
   const idle=new Image(),mad=new Image();
   const columns=11,size=canvas.width,fps=30,madFrames=96;
   // Reverse between the two settled poses to avoid the cut at the loop seam.
@@ -756,7 +846,16 @@ function setupNatsuki(){
   }
   function refreshFigure(){
     cancelAnimationFrame(raf);
-    figure.hidden=theme==='diavolo'||!$('.listening').hidden;
+    figure.hidden=!$('.listening').hidden;
+    if(theme==='diavolo'){
+      if(angry)reset(performance.now());
+      previous=undefined;
+      head.disabled=false;
+      label(head,'Tap Diavolo');
+      diavolo.draw();
+      return;
+    }
+    diavolo.leave();
     if(frost.open)return;
     if(theme==='regulus'){
       head.disabled=false;
@@ -765,6 +864,7 @@ function setupNatsuki(){
       return;
     }
     label(head,'Tap Natsuki’s head');
+    if(idle.complete&&!idle.naturalWidth)figure.hidden=true;
     if(figure.hidden||document.hidden){
       reset(performance.now());
       return;
@@ -775,6 +875,7 @@ function setupNatsuki(){
   }
   head.onclick=()=>{
     if(figure.hidden||frost.open||scene)return;
+    if(theme==='diavolo'){diavolo.react();return}
     if(theme==='regulus'){reactRegulus();return}
     loadRegulus();
     // Check elapsed time too, in case the last frame was delayed.
@@ -791,7 +892,7 @@ function setupNatsuki(){
     refreshFigure();
   };
   idle.onload=mad.onload=refreshFigure;
-  idle.onerror=()=>{cancelAnimationFrame(raf);figure.remove()};
+  idle.onerror=()=>{if(theme==='natsuki'){cancelAnimationFrame(raf);figure.hidden=true}};
   idle.src='natsuki-idle.webp?v=2';
   mad.src='natsuki-mad.webp?v=2';
   mad.decode?.().catch(()=>{});
