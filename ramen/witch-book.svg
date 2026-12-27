@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800" fill="none" stroke="white" stroke-width="2">
+ <defs>
+  <linearGradient id="leaf" x2=".4" y2="1"><stop stop-color="white" stop-opacity=".36"/><stop offset="1" stop-color="white" stop-opacity=".03"/></linearGradient>
+  <g id="side" stroke-linejoin="round">
+   <path d="M400 399Q535 299 704 349L741 580Q549 525 400 627Z" stroke-width="4"/>
+   <path d="M400 399Q539 270 690 319L727 563Q550 512 400 619Z" stroke-width="2.6"/>
+   <path d="M400 399Q538 257 670 294L715 550Q545 494 400 607Z" fill="url(#leaf)" stroke-width="3.8"/>
+   <path d="M420 401Q538 291 653 310L693 524Q537 491 420 574Z"/>
+   <path d="M453 410Q539 339 621 349M455 431Q542 367 634 375M457 452Q548 393 633 400M459 473Q542 416 598 425M461 494Q538 445 650 450M463 515Q531 468 628 474" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+   <path d="M633 526L637 636L615 616L596 639L590 525Z" fill="url(#leaf)"/>
+   <path d="M551 264Q574 195 634 168Q591 213 588 274" fill="url(#leaf)"/>
+   <path d="M486 293Q496 220 555 111Q516 136 469 227Z"/>
+  </g>
+ </defs>
+ <use xlink:href="#side"/><use xlink:href="#side" transform="translate(800) scale(-1 1)"/>
+ <path d="M400 127Q406 210 460 218Q406 222 400 306Q394 222 340 218Q394 210 400 127" fill="url(#leaf)"/>
+ <path d="M400 637V704M384 680L400 705L416 680L400 654Z"/>
+</svg>

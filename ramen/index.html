@@ -19,11 +19,18 @@
 <link rel="stylesheet" href="style.css?v=natsuki2">
 <link rel="stylesheet" href="diavolo.css?v=dia-motion1">
 <link rel="stylesheet" href="regulus.css?v=seat1">
-<script src="ramen.js?v=dia-motion1" defer></script>
+<link rel="preload" as="image" href="echidna-poses.webp" fetchpriority="low">
+<link rel="stylesheet" href="echidna.css?v=book1">
+<script src="ramen.js?v=book1" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
 <defs>
+<symbol id="i-book" viewBox="0 0 32 32">
+  <path fill="currentColor" stroke="none" d="M1 8v17q8-2 15 2 7-4 15-2V8l-2 .2v14.4Q22 21 16 25 10 21 3 22.6V8.2Z"/>
+  <path fill="currentColor" stroke="none" d="M4.6 5q5-1 10.5 2.3v15.3Q9 19.6 4.6 21Zm22.8 0q-5-1-10.5 2.3v15.3Q23 19.6 27.4 21Z"/>
+  <path stroke="none" fill="#175942" d="M20 6.2v9l2-2.1 2 1.4V5Z"/>
+</symbol>
 <symbol id="i-ring" viewBox="0 0 30 32">
   <circle cx="15" cy="19.5" r="10.1" stroke="#ffdc86" stroke-width="3.5"/>
   <path d="M5.8 20a9.2 9.2 0 0 0 11.8 8.8M24 19q0-5-5-8" stroke="#fff7db" stroke-width="1.4"/>
@@ -60,6 +67,11 @@
 <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m15 2 4 4-4 4M19 6H7a4 4 0 0 0-4 4v2m6 10-4-4 4-4m-4 4h12a4 4 0 0 0 4-4v-2"/></symbol>
 </defs></svg>
 <div class="sky" aria-hidden="true">
+  <div id="archive">
+    <div class="aura"></div>
+    <div class="tome"><i></i><i></i><i></i></div>
+    <div class="wings"></div>
+  </div>
   <div id="lionHeart"><div class="crystal"></div><div class="orbit"></div><div class="orbit inner"></div></div>
 </div>
 <canvas id="ambience" aria-hidden="true"></canvas>
@@ -101,6 +113,7 @@
           <img src="logo.png" alt="Doki Doki Literature Club!" width="38" height="38">
           <span class="diavolo-icon" role="img" aria-label="Diavolo portrait" hidden></span>
           <span class="ice-icon" role="img" aria-label="Lion’s Heart" hidden></span>
+          <span class="book-icon" role="img" aria-label="Green book" hidden></span>
           <span><b id="character">natsuki-chan</b><span id="series">doki doki Literacy Club</span></span>
         </button>
         <span lang="ko" class="quote">"내가 너라면," 넌 절대 내가 될 수 없어.</span>
@@ -132,6 +145,7 @@
   <audio id="music" preload="metadata" loop src="better-off-alone-x-clarity.mp3"></audio>
   <audio id="diavoloMusic" preload="none" loop src="black-hole-sun-indexed.mp3"></audio>
   <audio id="regulusMusic" preload="none" loop src="bleed-slowed.mp3"></audio>
+  <audio id="echidnaMusic" preload="none" loop src="stress-relief.mp3"></audio>
   <a class="cover" href="https://open.spotify.com/track/3VjBq9U1722BfvskGExFqU?si=4e00e36a00fd4ffe" target="_blank" rel="noopener noreferrer" aria-label="Open in Spotify" title="Open in Spotify"><img src="cover.jpg" alt="" width="54" height="54"><svg><use href="#i-spotify"/></svg></a>
   <button id="play" aria-label="Play song" title="Play song"><svg><use href="#i-play"/></svg></button>
   <div class="track">
@@ -168,6 +182,18 @@
 <audio id="diavoloReply" preload="auto" src="diavolo-reaction.mp3"></audio>
 <audio id="regulusIntro" preload="auto" src="regulus-intro.mp3"></audio>
 <audio id="regulusReply" preload="auto" src="regulus-reaction.mp3"></audio>
+<audio id="echidnaIntro" preload="auto" src="echidna-intro.mp3"></audio>
+<audio id="echidnaReply" preload="auto" src="echidna-reply.mp3"></audio>
+<dialog id="library" aria-label="Echidna, Witch of Greed">
+  <div id="turn" aria-hidden="true" hidden>
+    <div id="oldPage"></div>
+    <div id="paper"><i></i></div>
+  </div>
+  <div id="greeting">
+    <p id="greetingLine" aria-live="polite"></p>
+    <canvas id="witch" width="360" height="360" aria-hidden="true"></canvas>
+  </div>
+</dialog>
 <dialog id="frost" aria-label="Regulus Corneas · Lion’s Heart">
   <canvas id="arrival" width="360" height="360" aria-hidden="true"></canvas>
   <p id="iceCaption" aria-live="polite"></p>

@@ -1,0 +1,144 @@
+/* Echidna's library */
+html:has(body.echidna){background:#101115}
+body.echidna{--line:#ecf8ff40;--muted:#e1e7e9;--pink:#d3f7e9;color:#fbfcff}
+.echidna .sky{
+  background:radial-gradient(ellipse 74% 103% at 98% -7%,#fff 0%,#e9eef1c9 22%,transparent 74%),
+    radial-gradient(ellipse 90% 87% at 0 11%,#050507 2%,#141519d1 40%,transparent 80%),
+    radial-gradient(ellipse 100% 55% at 34% 110%,#030407 15%,transparent),
+    linear-gradient(143deg,#0d0e10 10%,#53565e 55%,#17181d 97%);
+}
+#archive{
+  display:none;position:absolute;left:84%;top:39%;width:max(37rem,56vw);
+  aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;
+}
+.echidna #archive{display:block}
+#archive>div{position:absolute;inset:0;background:center/contain no-repeat}
+#archive .aura{background-image:url(witch-aura.svg);opacity:.36;filter:drop-shadow(0 1px 1px #1b222c88)}
+#archive .tome{inset:11%;background-image:url(witch-book.svg);opacity:.49;perspective:900px}
+#archive .tome i{
+  position:absolute;left:50%;top:34%;width:38%;height:41%;opacity:0;
+  transform-origin:left center;background:linear-gradient(117deg,#fff5,#fff9);
+  clip-path:polygon(0 38%,22% 16%,46% 5%,76% 0,91% 1%,100% 70%,74% 68%,40% 76%,0 100%);
+}
+#archive .wings{inset:10% 47% 77% 37%;background-image:url(witch-mark.svg);opacity:.57}
+.echidna #petalField i:not(.twinkle){
+  background:linear-gradient(130deg,#fff 15%,#bcc2ca 48%,#f5f5f5 79%);
+  clip-path:polygon(18% 9%,52% 4%,94% 25%,77% 99%,44% 76%,5% 80%);
+}
+.echidna #petalField i:nth-child(3n):not(.twinkle){background:url(witch-mark.svg) center/contain no-repeat;clip-path:none}
+.echidna #petalField .twinkle{background:#f2ffff}
+.echidna .card,.echidna .player,.echidna #panel{
+  background:radial-gradient(ellipse at 96% -28%,#fcfdff26,transparent 56%) padding-box,
+    linear-gradient(128deg,#15161af7 14%,#282a30f5 62%,#15171cf7) padding-box,
+    linear-gradient(125deg,#ffffffcd,#dce7ee36 30%,#dde9f17a 62%,#f7ffffcc) border-box;
+  box-shadow:0 25px 70px -15px #02030688,inset 0 1px 0 #ffffff29;
+}
+.echidna .card:before,.echidna .card:after{border-color:#ebeff4}
+.echidna #portrait{background:#1a1b20;border-color:#fff9;box-shadow:0 5px 20px #0006,0 0 24px #fff2}
+.echidna #portrait:before{background:conic-gradient(from 18deg,#fff,transparent 63deg,#bec7d3 146deg,#fff 210deg,transparent 302deg,#fff)}
+.echidna .glint{filter:drop-shadow(0 0 5px #fff9)}
+.echidna .glint:before,.echidna .equalizer i{background:white}
+.echidna .avatar{background:#adb0b5 url(echidna-profile.png) 3.9% 40% / 174.55% 116.36% no-repeat}
+.echidna h1{background-image:linear-gradient(110deg,#fff 6%,#f3f6f9 40%,#aab4bc 98%);filter:drop-shadow(0 4px 13px #fff2)}
+.echidna #heart,.echidna .sticker svg{color:#f6fffc;filter:drop-shadow(0 0 6px #c9fcf894)}
+.echidna #heart{transform:rotate(10deg)}
+.echidna #heart svg{width:65%;height:auto}
+.echidna :is(.online,.account,.go,.artist,.timeline,#club,.quote,.outside,#repeat){color:#e1e6ec}
+.echidna :is(.square,.socials .square,#club b,#repeat[aria-pressed=true],#play){color:#faffff}
+.echidna .outside{text-shadow:0 1px 5px #000}
+.echidna .featured>a{background:linear-gradient(125deg,#fff1,#05060b2e);box-shadow:inset 0 1px 1px #ffffff0a}
+.echidna .badge{background:linear-gradient(145deg,#565b63,#1a1b22);border-color:#c2c6ce99;box-shadow:inset 0 1px 2px #fff4,0 5px 15px #0003}
+.echidna .featured a+a .badge{background:linear-gradient(145deg,#e9eff5,#959da7);border-color:white;color:#15171b}
+.echidna :is(.featured a,.square):hover{border-color:#fff9;background-color:#ffffff19;box-shadow:0 5px 16px #07071244}
+.echidna .socials svg{filter:drop-shadow(0 0 7px #ebf5ff55)}
+.echidna footer{border-color:#edf8ff32}
+.book-icon{
+  flex:none;width:38px;aspect-ratio:1;border-radius:50%;
+  background:url(grimoire.svg) center/83% no-repeat,linear-gradient(140deg,#4b7165,#112921);
+  box-shadow:0 0 0 1px #c3eed8a3,0 0 14px #61e9a829;transition:transform .35s var(--ease);
+}
+#club:hover .book-icon{transform:rotate(-8deg) scale(1.1)}
+.echidna .sticker{width:clamp(75px,8vw,138px);max-width:14svh;filter:drop-shadow(0 5px 10px #05071077)}
+.echidna .chibi{
+  aspect-ratio:620/1024;background:url(echidna-profile.png) 98.47% center/247.74% 100% no-repeat;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 74%,8% 61%,8% 31%,0 26%);
+}
+.echidna .player .seat{
+  width:calc(var(--seat-width) * 1.2);aspect-ratio:22/31;transform:translate(-26%,-75%);
+  background:url(tea-sip.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px #0005);
+}
+.echidna .seat>*{display:none}
+.echidna :is(#toast,.socials a:after,#petalSpeed,.exit){background:#202227}
+.echidna #options input:checked,.echidna #shareBox button{background:#dee9e7;color:#14161b}
+.echidna #play{border-color:#e8efff9c;background:#fff1}
+.echidna #seek{--thumb:white;--bar:linear-gradient(to right,#abb4bc,#fff) no-repeat 0 center/var(--fill) 4px,linear-gradient(#edf3ff44,#edf3ff44) no-repeat center/100% 4px}
+.echidna #vol{--bar:linear-gradient(90deg,#fff,#b5c2c9 60%,#7c878f)}
+.echidna .vinyl{box-shadow:0 0 0 1px #efefef87,0 0 0 12px #fff1,0 0 72px #ddd4}
+.echidna .cover svg{outline-color:#1a1c21}
+.echidna #natsuki canvas{filter:drop-shadow(0 7px 14px #10101966)}
+#witch.waiting,.echidna #natsuki canvas.waiting{background:url(echidna-poses.webp) left center/200% 100% no-repeat}
+#witch.waiting.blush,.echidna #natsuki canvas.waiting.blush{background-position:right center}
+.echidna #natsuki [role=status]{
+  background:#fcffff;color:#1a2021;border-color:#c5d7d1;line-height:1.24;
+  box-shadow:0 4px 0 #455751,0 7px 16px #03070940;
+}
+.echidna #natsuki [role=status]::after{background:#faffff}
+.echidna #natsuki [role=status]:empty{visibility:hidden}
+.echidna dialog::backdrop{background:#0f1016a9}
+@media(max-width:999px){
+  #archive{width:max(510px,85vw);left:77%;top:17%}
+  .echidna #natsuki:not([hidden]) ~ .sticker{width:54px}
+  .echidna main:has(#natsuki:not([hidden])){padding-top:calc(72px + env(safe-area-inset-top))}
+}
+@media(max-width:535px){
+  .echidna #natsuki:not([hidden]) ~ .sticker{width:43px}
+  .book-icon{width:33px}
+  .echidna #series{font-size:clamp(.625rem,2.82vw,.72rem)}
+}
+
+/* Keep the old page above the new profile, curling back from the right edge. */
+body:has(#library[open]){overflow:hidden}
+#library{
+  position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+  background:transparent;color:white;outline:none;
+}
+#library::backdrop{background:transparent;backdrop-filter:none}
+#greeting{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1.4svh;padding-top:3svh;
+  background:radial-gradient(ellipse at 50% 35%,#555a627d,#111116ce 68%,#04070bea);
+  backdrop-filter:blur(14px) saturate(.24);
+  animation:openLibrary .34s ease-out backwards;
+}
+@keyframes openLibrary{from{opacity:0}to{opacity:1}}
+#witch{
+  position:relative;inset:auto;width:min(87vw,64svh,465px);height:auto;
+  mask-image:linear-gradient(#000 74%,transparent 100%);
+  filter:drop-shadow(0 10px 28px #ebf7ff38);
+}
+#greetingLine{
+  margin:0;width:min(90vw,640px);font-size:clamp(1.05rem,3.35vw,1.7rem);
+  text-wrap:balance;text-align:center;line-height:1.28;letter-spacing:-.03em;
+  font-weight:730;text-shadow:0 1px 6px #090a10,0 0 20px #f4feff77;
+}
+#turn,#oldPage{position:absolute;inset:0;overflow:hidden}
+#oldPage{
+  --muted:#f7dce8;--line:#ffe5f043;--pink:#ffacd0;color:#fff8fc;
+  background:#2b1526;isolation:isolate;pointer-events:none;
+}
+#paper{
+  position:absolute;top:-16%;left:0;height:132%;width:100%;transform-origin:left center;
+  background:linear-gradient(90deg,#494950 0%,#a4a4ae 2%,#e9eaee 10%,#fff 24%,#f4f4f6 54%,#e3e4ea 82%,#b5b9c0 98%,#fff);
+  border-radius:3% 13% 9% 6% / 7% 14% 11% 7%;
+  box-shadow:-7px 0 22px #0004,14px 7px 31px #0006,48px 18px 56px #08081640;
+  overflow:hidden;pointer-events:none;will-change:transform;
+}
+#paper::before{
+  content:"";position:absolute;inset:4% 6%;border:1px solid #6e777d4d;
+  background:repeating-linear-gradient(0deg,transparent 0 26px,#757d8524 26px 27px);
+  transform:skewY(-9deg);mask-image:linear-gradient(90deg,transparent,#0005 25%,#0009);
+}
+#paper i{
+  position:absolute;inset:0;background:url(witch-aura.svg) center / 90% auto no-repeat;filter:invert(1);opacity:.16;
+}

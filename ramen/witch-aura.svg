@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 800" fill="none" stroke="#f5fffe" stroke-width="1.7">
+ <defs>
+  <g id="s">
+   <path d="M400 8 407 42 441 49 407 56 400 90 393 56 359 49 393 42Z" fill="#fbfffe"/>
+   <path d="M400 20Q428 90 537 92Q451 105 400 162Q349 105 263 92Q372 90 400 20"/>
+   <path d="M400 46L418 101 400 126 382 101Z"/>
+   <circle cx="536" cy="72" r="6" fill="white"/>
+  </g>
+ </defs>
+ <circle cx="400" cy="400" r="355"/><circle cx="400" cy="400" r="368" stroke-width="4" stroke-dasharray="1 10.56"/>
+ <circle cx="400" cy="400" r="335"/><circle cx="400" cy="400" r="316" stroke-dasharray="58 25"/>
+ <use xlink:href="#s"/><use xlink:href="#s" transform="rotate(45 400 400)"/><use xlink:href="#s" transform="rotate(90 400 400)"/><use xlink:href="#s" transform="rotate(135 400 400)"/><use xlink:href="#s" transform="rotate(180 400 400)"/><use xlink:href="#s" transform="rotate(225 400 400)"/><use xlink:href="#s" transform="rotate(270 400 400)"/><use xlink:href="#s" transform="rotate(315 400 400)"/>
+</svg>

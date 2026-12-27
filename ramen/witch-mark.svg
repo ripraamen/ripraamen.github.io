@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 110">
+ <defs>
+  <g id="wing" stroke-linejoin="round">
+   <path d="M78 63C70 27 38 10 5 4Q17 21 13 31Q12 47 36 53C4 62 37 83 32 102Q53 97 60 81Q70 74 78 63Z" fill="#11161b" stroke="#f3fffb" stroke-width="2"/>
+   <path d="M70 55Q49 41 26 30L18 15Q46 23 70 55M66 58Q30 55 23 39Q55 45 66 58M68 65Q36 67 40 90Q53 83 68 65" fill="#cdeadd"/>
+   <path d="M19 18Q40 20 62 46Q44 35 25 29Z" fill="#6edcb6"/>
+   <path d="M78 59Q73 31 58 21" stroke="#1a2124" stroke-width="2.3" fill="none"/>
+   <circle cx="58" cy="21" r="2.6" fill="#182125"/>
+  </g>
+ </defs>
+ <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(160) scale(-1 1)"/>
+ <ellipse cx="80" cy="65" rx="5" ry="23" fill="#15191d"/>
+</svg>

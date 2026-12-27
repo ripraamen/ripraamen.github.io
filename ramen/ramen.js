@@ -26,6 +26,11 @@ const regulusTrack={
   audio:$('#regulusMusic'),title:'bleed (slowed)',artist:'Amotti',duration:91.54,
   cover:'lion-heart.svg',url:'https://open.spotify.com/search/Amotti%20bleed%20slowed'
 };
+const echidnaTrack={
+  audio:$('#echidnaMusic'),title:'Stress Relief',artist:'late night drive home',duration:207.122,
+  cover:'stress-relief.jpg',url:'https://open.spotify.com/search/late%20night%20drive%20home%20Stress%20Relief'
+};
+const greeting=$('#echidnaIntro'),echidnaReply=$('#echidnaReply');
 const intro=$('#regulusIntro'),reply=$('#regulusReply');
 let audio=natsukiTrack.audio,musicGain=1;
 let dragging=false,pendingSeek=null;
@@ -60,7 +65,7 @@ function warmTrack(track){
   next.play()?.catch(()=>{});
   next.pause();
 }
-for(const track of [diavoloTrack,regulusTrack])track.audio.addEventListener('error',()=>{
+for(const track of [diavoloTrack,regulusTrack,echidnaTrack])track.audio.addEventListener('error',()=>{
   // Fall back to the indexed MP3 if this browser disallows blob media.
   const next=track.audio;
   if(!next.src.startsWith('blob:'))return;
@@ -90,11 +95,12 @@ function reflectTime(){
 }
 function setVolume(v){
   volume.value=v;
-  volume.style.setProperty('--thumb','hsl('+(theme==='regulus'?206:334)+' 100% '+(100-v*.31)+'%)');
+  volume.style.setProperty('--thumb',theme==='echidna'?'hsl(160 15% '+(100-v*.32)+'%)':
+    'hsl('+(theme==='regulus'?206:334)+' 100% '+(100-v*.31)+'%)');
   volume.setAttribute('aria-valuetext',v+'%');
   mixMusic(musicGain);
   audio.muted=v===0;
-  for(const clip of [soundtrack,diavoloReply,intro,reply]){
+  for(const clip of [soundtrack,diavoloReply,intro,reply,greeting,echidnaReply]){
     clip.volume=v/100;
     clip.muted=v===0;
   }
@@ -182,7 +188,7 @@ function switchTrack(track){
   $('#title').textContent=$('.listening h2').textContent=track.title;
   $('.artist').textContent=$('.listening p').textContent=track.artist;
   $('#title').href=$('.cover').href=track.url;
-  $('#title').title=track===regulusTrack?'Search Spotify for bleed (slowed)':'Open in Spotify';
+  $('#title').title=track.url.includes('/search/')?'Search Spotify for '+track.title:'Open in Spotify';
   label($('.cover'),$('#title').title);
   $('.cover img').src=$('.vinyl img').src=track.cover;
   $('.vinyl img').alt=track.title+' cover';
@@ -192,7 +198,7 @@ function switchTrack(track){
   if(start)playSong();
 }
 play.onclick=togglePlay;
-for(const track of [natsukiTrack,diavoloTrack,regulusTrack]){
+for(const track of [natsukiTrack,diavoloTrack,regulusTrack,echidnaTrack]){
   for(const ev of ['play','pause','ended','error'])track.audio.addEventListener(ev,reflectPlaying);
   for(const ev of ['timeupdate','loadedmetadata','durationchange','seeked'])track.audio.addEventListener(ev,syncPosition);
 }
@@ -218,16 +224,22 @@ const profiles={
     title:'ramen ⋆ Regulus Corneas',colour:'#153a70',icon:'lion-heart.svg',portrait:'Regulus Corneas',
     character:'Regulus Corneas',series:'Re:Zero − Starting Life in Another World',sticker:'Regulus',
     quote:'나한테 잘난 척하지 마',falling:'ice crystals',speed:'Crystal',track:regulusTrack
+  },
+  echidna:{
+    title:'ramen ⋆ Echidna',colour:'#17181c',icon:'grimoire.svg',portrait:'Echidna',
+    character:'echidna witch of greed',series:'Re:Zero − Starting Life in Another World',sticker:'Echidna',
+    quote:'당신은 언제나 사랑받을 거예요',falling:'pages & butterflies',speed:'Page',track:echidnaTrack
   }
 };
 function setProfile(name){
   const profile=profiles[name],home=name==='natsuki',crimson=name==='diavolo';
-  const ice=name==='regulus';
+  const ice=name==='regulus',book=name==='echidna';
   if(theme==='regulus'&&!ice)leaveRegulus();
   theme=name;
   switchTrack(profile.track);
   document.body.classList.toggle('crimson',crimson);
   document.body.classList.toggle('regulus',ice);
+  document.body.classList.toggle('echidna',book);
   seedStars();
   refresh();
   document.title=profile.title;
@@ -238,20 +250,21 @@ function setProfile(name){
   $('#club img').hidden=!home;
   $('.diavolo-icon').hidden=!crimson;
   $('.ice-icon').hidden=!ice;
+  $('.book-icon').hidden=!book;
   $('.quote').textContent=profile.quote??originalQuote;
   $('#character').textContent=profile.character;
   $('#series').textContent=profile.series;
   label(club,home?'Show Natsuki’s reaction':'Return to Natsuki');
   club.setAttribute('aria-haspopup',home?'dialog':'false');
-  icon($('#heart'),ice?'ring':crimson?'frog':'heart');
-  label($('#heart'),ice?'Wedding ring sparkles':crimson?'Frog sparkles':'Send a heart');
+  icon($('#heart'),book?'book':ice?'ring':crimson?'frog':'heart');
+  label($('#heart'),book?'Book sparkles':ice?'Wedding ring sparkles':crimson?'Frog sparkles':'Send a heart');
   icon($('.sticker'),home?'heart':'spark');
   label($('.sticker'),profile.sticker+' sticker');
   $('.chibi').setAttribute('aria-label',profile.sticker+' chibi sticker');
   $('#stickerLabel').textContent=profile.sticker+' sticker';
   $('#fallingLabel').textContent='Falling '+profile.falling;
   $('#speedLabel').textContent=profile.speed+' speed';
-  if(!reduce&&!ice){
+  if(!reduce&&!ice&&!book){
     for(const el of $$('.card,.player,.sticker')){
       el.animate?.([{opacity:.44,transform:'translateY(7px)'},{opacity:1}],{duration:600,easing:'ease-out'});
     }
@@ -265,7 +278,7 @@ const cut=2*16*.12, entrance=cut+.43, erase=7.692;
 const frameDuration=1001/24000,impactFrame=11,impact=impactFrame*frameDuration;
 let scene=null;
 
-// Both clips use 360px cells, with 115 calm frames and 100 angry frames.
+// Each character sheet has 360px cells. Reactions use ten columns.
 function sheet(filename){
   const img=new Image();
   img.src=filename;
@@ -679,8 +692,142 @@ function enterRegulus(){
 frost.onclose=()=>{if(!frost.open)finishFrost(true)};
 intro.addEventListener('ended',()=>{if(frostScene)finishFrost()});
 
-// Reuse the right-side hit target and canvas, including the small-screen
-// layout. Only one of the two actors ever owns the animation loop.
+// The white flash between the two takes in Echidna-White is omitted.
+const library=$('#library'),witch=$('#witch'),greetingLine=$('#greetingLine');
+const turn=$('#turn'),oldPage=$('#oldPage'),paper=$('#paper');
+const blushAt=2.58,greetingLength=4.441;
+let bookScene=null,echidnaSheets,pageRoot;
+function loadEchidna(){
+  return echidnaSheets??={calm:sheet('echidna-idle.webp'),mad:sheet('echidna-blush.webp')};
+}
+function paintEchidna(canvas,blush,step){
+  const ctx=canvas.getContext('2d');
+  const index=loopTake(step,0,blush?89:114);
+  const ready=paintPose(ctx,loadEchidna(),blush,index);
+  canvas.classList.toggle('waiting',!ready);
+  canvas.classList.toggle('blush',blush);
+  if(!ready)ctx.clearRect(0,0,360,360);
+  return ready;
+}
+
+// Isolate the outgoing page from the new theme's styles and event handlers.
+// Copy the current canvas pixels and particle positions, never the audio.
+function preparePage(){
+  if(pageRoot)return;
+  pageRoot=oldPage.attachShadow({mode:'closed'});
+  for(const css of $$('link[rel=stylesheet]'))pageRoot.append(css.cloneNode());
+}
+function capturePage(){
+  const copy=document.createElement('body');
+  copy.inert=true;
+  copy.style.cssText='position:absolute;left:0;width:100%;top:'+(-window.scrollY)+'px';
+  for(const el of $$('.defs,.sky,#ambience,#petalField,main,.player')){
+    const clone=el.cloneNode(false);
+    for(const child of el.children)if(child.tagName!=='AUDIO')clone.append(child.cloneNode(true));
+    copy.append(clone);
+  }
+  const originals=$$('#ambience,main canvas,.player canvas');
+  copy.querySelectorAll('canvas').forEach((canvas,i)=>{
+    const original=originals[i];
+    if(original.width&&original.height&&!original.hidden)canvas.getContext('2d').drawImage(original,0,0);
+  });
+  const particles=$$('#petalField i');
+  copy.querySelectorAll('#petalField i').forEach((p,i)=>{
+    p.style.transform=getComputedStyle(particles[i]).transform;
+  });
+  pageRoot.append(copy);
+  return copy;
+}
+function closeBook(){
+  if(!bookScene)return;
+  cancelAnimationFrame(bookScene.raf);
+  bookScene.copy?.remove();
+  bookScene=null;
+  greeting.pause();
+  turn.hidden=true;
+  mixMusic(1);
+  if(library.open)library.close();
+  if(theme==='echidna')$('#natsukiHead').focus({preventScroll:true});
+}
+function foldPage(s,now){
+  const progress=unit((now-s.turnStart)/(s.subtle?380:1580));
+  const p=ease(0,1,progress);
+  if(s.subtle){
+    oldPage.style.opacity=1-p;
+  }else{
+    // The moving crease runs from the top right to the bottom left.
+    // Its width grows as the page lifts and narrows as the leaf settles.
+    const lift=Math.sin(p*Math.PI),x=innerWidth*(1-p);
+    const lean=Math.min(innerHeight*.095,innerWidth*.13)*lift;
+    const width=Math.min(450,innerWidth*.28)*lift;
+    oldPage.style.clipPath='polygon(0 0,'+(x-lean)+'px 0,'+(x+lean)+'px 100%,0 100%)';
+    paper.style.width=width+3+'px';
+    paper.style.transform='translateX('+(x-2)+'px) skewX('+Math.atan(2*lean/innerHeight)+'rad)';
+    paper.style.opacity=Math.min(1,lift*16);
+  }
+  mixMusic(ease(0,.84,progress));
+  if(progress===1)closeBook();
+  else s.raf=requestAnimationFrame(t=>foldPage(s,t));
+}
+function turnPage(){
+  const s=bookScene;
+  if(!s||!library.open||s.copy)return;
+  cancelAnimationFrame(s.raf);
+  greeting.pause();
+  s.copy=capturePage();
+  $('#greeting').hidden=true;
+  paper.hidden=s.subtle;
+  oldPage.style.opacity=1;
+  oldPage.style.clipPath='none';
+  turn.hidden=false;
+  mixMusic(0);
+  if($('main').dataset.view)mode('');
+  setProfile('echidna');
+  s.turnStart=performance.now();
+  foldPage(s,s.turnStart);
+}
+function narrate(now){
+  const s=bookScene;
+  if(!s||!library.open||s.copy)return;
+  const t=s.silent?(now-s.start)/1000:greeting.currentTime;
+  if(t>s.time){s.last=now;s.time=t}
+  else if(!s.silent&&now-s.last>1800){
+    greeting.pause();s.start=now-1000*t;s.silent=true;
+  }
+  if(greeting.ended||t>=greetingLength){turnPage();return}
+  const blush=t>=blushAt;
+  const words=blush?'Hope you enjoy my style.':'Well… it looks like you found me.';
+  if(greetingLine.textContent!==words)greetingLine.textContent=words;
+  const fade=blush?ease(blushAt,blushAt+.14,t):1-ease(2.36,blushAt,t);
+  greetingLine.style.opacity=fade*ease(0,.16,t);
+  const step=Math.floor((blush?t-blushAt:t)*30);
+  const key=step+(blush?115:0);
+  if(key!==s.frame&&paintEchidna(witch,blush,step))s.frame=key;
+  const out=ease(4.07,4.42,t);
+  $('#greeting').style.opacity=1-out;
+  if(!s.subtle)witch.style.transform='scale('+(.935+.065*ease(0,.46,t)+.022*ease(2.45,2.9,t))+')';
+  mixMusic((1-.9*ease(0,.18,t))*(1-out));
+  s.raf=requestAnimationFrame(narrate);
+}
+function enterLibrary(){
+  if(theme!=='natsuki'||bookScene||scene||frostScene||$('dialog[open]'))return;
+  preparePage();
+  loadEchidna();
+  for(const name of ['echidna-profile.png','grimoire.svg','witch-book.svg','witch-aura.svg','witch-mark.svg','stress-relief.jpg','tea-sip.webp'])sheet(name);
+  warmTrack(echidnaTrack);
+  const now=performance.now();
+  const s=bookScene={start:now,last:now,time:0,subtle:reduce||!enabled};
+  greeting.currentTime=0;
+  witch.style.transform='';
+  $('#greeting').hidden=false;
+  library.showModal();
+  greeting.play()?.catch(()=>{if(bookScene===s)s.silent=true});
+  narrate(now);
+}
+greeting.addEventListener('ended',turnPage);
+library.onclose=()=>{if(!library.open)closeBook()};
+
+// Reuse the right-side hit target and canvas, including the small-screen layout.
 let regStart=0,regRaf=0,regAngry=false,regPrevious=-1;
 function leaveRegulus(){
   cancelAnimationFrame(regRaf);
@@ -737,24 +884,24 @@ function drawRegulus(){
 
 // The MP3 is the clock for the profile reaction. A stalled voice holds its
 // frame, and the 'ended' event returns control to the idle animation.
-function setupDiavolo(figure,canvas,speech){
+function setupVoicedFigure(figure,canvas,speech,name,voice,paint,text,duration){
   let idleStart=null,line=null,raf,previous;
   function draw(){
     cancelAnimationFrame(raf);
-    if(theme!=='diavolo'||figure.hidden||document.hidden)return;
+    if(theme!==name||figure.hidden||document.hidden)return;
     const now=performance.now();
     idleStart??=now;
     let seconds=(now-idleStart)/1000;
-    if(line)seconds=line.fallback?(now-line.start)/1000:diavoloReply.currentTime;
+    if(line)seconds=line.fallback?(now-line.start)/1000:voice.currentTime;
     const step=Math.floor(seconds*30);
-    if(previous!==step&&paintDiavolo(canvas,!!line,step))previous=step;
+    if(previous!==step&&paint(canvas,!!line,step))previous=step;
     if(line||enabled)raf=requestAnimationFrame(draw);
   }
   function finish(){
     if(!line)return;
     clearTimeout(line.timer);
     line=null;
-    diavoloReply.pause();
+    voice.pause();
     figure.classList.remove('speaking');
     speech.textContent='';
     mixMusic(1);
@@ -766,21 +913,21 @@ function setupDiavolo(figure,canvas,speech){
     if(!line||line.fallback)return;
     // Keep the caption readable even when audio is blocked by the browser.
     line.fallback=true;
-    line.start=performance.now()-diavoloReply.currentTime*1000;
-    line.timer=setTimeout(finish,Math.max(0,3448-diavoloReply.currentTime*1000));
+    line.start=performance.now()-voice.currentTime*1000;
+    line.timer=setTimeout(finish,Math.max(0,duration-voice.currentTime*1000));
   }
-  diavoloReply.addEventListener('ended',finish);
-  diavoloReply.addEventListener('error',fallback);
+  voice.addEventListener('ended',finish);
+  voice.addEventListener('error',fallback);
   function react(){
     if(line)return;
-    stopSoundtrack();
+    if(name==='diavolo')stopSoundtrack();
     const current=line={};
     previous=undefined;
-    diavoloReply.currentTime=0;
+    voice.currentTime=0;
     mixMusic(.18);
-    speech.textContent='don’t touch me you impudent wrench';
+    speech.textContent=text;
     figure.classList.add('speaking');
-    diavoloReply.play()?.catch(()=>{if(line===current)fallback()});
+    voice.play()?.catch(()=>{if(line===current)fallback()});
     draw();
   }
   function leave(){
@@ -789,7 +936,7 @@ function setupDiavolo(figure,canvas,speech){
     cancelAnimationFrame(raf);
     idleStart=null;
     previous=undefined;
-    canvas.classList.remove('waiting','angry');
+    canvas.classList.remove('waiting','angry','blush');
   }
   return {draw,react,leave};
 }
@@ -799,7 +946,10 @@ function setupDiavolo(figure,canvas,speech){
 function setupNatsuki(){
   const figure=$('#natsuki'),head=$('#natsukiHead'),speech=$('#natsuki [role=status]');
   const canvas=figure.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const diavolo=setupDiavolo(figure,canvas,speech);
+  const voiced={
+    diavolo:setupVoicedFigure(figure,canvas,speech,'diavolo',diavoloReply,paintDiavolo,'don’t touch me you impudent wrench',3448),
+    echidna:setupVoicedFigure(figure,canvas,speech,'echidna',echidnaReply,paintEchidna,'Don’t worry, I’m not mad at you.',2168)
+  };
   const idle=new Image(),mad=new Image();
   const columns=11,size=canvas.width,fps=30,madFrames=96;
   // Reverse between the two settled poses to avoid the cut at the loop seam.
@@ -847,15 +997,15 @@ function setupNatsuki(){
   function refreshFigure(){
     cancelAnimationFrame(raf);
     figure.hidden=!$('.listening').hidden;
-    if(theme==='diavolo'){
+    for(const [name,actor] of Object.entries(voiced))if(name!==theme)actor.leave();
+    if(voiced[theme]){
       if(angry)reset(performance.now());
       previous=undefined;
       head.disabled=false;
-      label(head,'Tap Diavolo');
-      diavolo.draw();
+      label(head,'Tap '+profiles[theme].portrait);
+      voiced[theme].draw();
       return;
     }
-    diavolo.leave();
     if(frost.open)return;
     if(theme==='regulus'){
       head.disabled=false;
@@ -874,8 +1024,8 @@ function setupNatsuki(){
     draw();
   }
   head.onclick=()=>{
-    if(figure.hidden||frost.open||scene)return;
-    if(theme==='diavolo'){diavolo.react();return}
+    if(figure.hidden||frost.open||scene||library.open)return;
+    if(voiced[theme]){voiced[theme].react();return}
     if(theme==='regulus'){reactRegulus();return}
     loadRegulus();
     // Check elapsed time too, in case the last frame was delayed.
@@ -1097,7 +1247,25 @@ function createBackgroundClock(){
     {duration:16500*(hand.classList.contains('short')?12:1),iterations:Infinity,easing:'linear'}
   ));
 }
-let clockHands,iceMotions;
+let clockHands,iceMotions,bookMotions;
+function startBookMotions(){
+  return [
+    $('#archive .aura').animate?.([{transform:'rotate(0deg)'},{transform:'rotate(-360deg)'}],
+      {duration:180000,iterations:Infinity}),
+    $('#archive .wings').animate?.([
+      {transform:'translate(-50%,25%) rotate(-17deg) scaleX(.8)'},
+      {transform:'translate(20%,-10%) rotate(10deg) scaleX(1)'},
+      {transform:'translate(90%,25%) rotate(18deg) scaleX(.7)'}
+    ],{duration:9200,direction:'alternate',easing:'ease-in-out',iterations:Infinity}),
+    ...$$('#archive .tome i').map((page,i)=>page.animate?.([
+      {transform:'rotateY(0)',opacity:0},
+      {transform:'rotateY(-35deg)',opacity:.54,offset:.18},
+      {transform:'rotateY(-142deg)',opacity:.52,offset:.54},
+      {transform:'rotateY(-180deg)',opacity:0,offset:.72},
+      {transform:'rotateY(-180deg)',opacity:0}
+    ],{duration:10000,delay:-i*3220,iterations:Infinity,easing:'ease-in-out'}))
+  ];
+}
 function startIceMotions(){
   const spin=(element,direction,duration)=>element.animate?.(
     [{transform:'rotate(0deg)'},{transform:'rotate('+direction+'turn)'}],
@@ -1133,6 +1301,8 @@ function refresh(){
   for(const m of iceMotions||[])setMotionRate(m,theme==='regulus'?rate:0);
   if(theme==='diavolo'&&!clockHands)clockHands=createBackgroundClock();
   for(const hand of clockHands||[])setMotionRate(hand,theme==='diavolo'?rate:0);
+  if(theme==='echidna'&&!bookMotions)bookMotions=startBookMotions();
+  for(const motion of bookMotions||[])setMotionRate(motion,theme==='echidna'?rate:0);
   if(!enabled||!$('#trail').checked){
     wisps=wisps.filter(p=>p.heart);
     if(!wisps.length)fg.clearRect(0,0,w,h);
@@ -1156,7 +1326,7 @@ function star(c,x,y,r){
 function seedStars(){
   bg.save();
   bg.clearRect(0,0,w,h);
-  bg.fillStyle=theme==='regulus'?'#d2f5ff':theme==='natsuki'?'#fff0f9':'#ffe6b4';
+  bg.fillStyle=theme==='echidna'?'#ffffff':theme==='regulus'?'#d2f5ff':theme==='natsuki'?'#fff0f9':'#ffe6b4';
   bg.shadowColor='#fff1f6';bg.shadowBlur=5;
   const count=Math.round(Math.min(280,Math.max(70,w*h/6400)));
   while(glints.length)glints.pop().remove();
@@ -1230,7 +1400,7 @@ function render(now){
     const fade=Math.min(1,(p.end-now)/p.life);
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     fg.save();fg.globalAlpha=fade;fg.fillStyle=p.color;
-    if(p.heart&&theme!=='diavolo'){
+    if(p.heart&&theme!=='diavolo'&&theme!=='echidna'){
       fg.translate(p.x,p.y);fg.rotate(p.vx/200);fg.scale(p.r,p.r);fg.fill(heart);
     }else star(fg,p.x,p.y,p.r*fade);
     fg.restore();
@@ -1239,8 +1409,8 @@ function render(now){
 }
 function burst(el){
   const b=el.getBoundingClientRect();
-  if(reduce){toast(theme==='diavolo'?'✦':'♡');return}
-  const palette=theme==='regulus'?['#9ddaFF','#fff']:theme==='diavolo'?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
+  if(reduce){toast(theme==='diavolo'||theme==='echidna'?'✦':'♡');return}
+  const palette=theme==='echidna'?['#baf4db','#fff']:theme==='regulus'?['#9ddaFF','#fff']:theme==='diavolo'?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
   for(let i=0;i<13;i++){
     const life=random(650,1350);
     wisps.push({heart:true,x:b.x+b.width/2,y:b.y+b.height/2,r:random(3,10),vx:random(-120,120),vy:random(-190,-55),life,end:performance.now()+life,color:palette[i%2]});
@@ -1248,12 +1418,15 @@ function burst(el){
   render(performance.now());
 }
 $('#heart').onclick=e=>burst(e.currentTarget);
-$('.sticker').onclick=e=>burst(e.currentTarget);
+for(const event of ['pointerenter','focus']){
+  $('.sticker').addEventListener(event,()=>{if(theme==='natsuki')loadEchidna()});
+}
+$('.sticker').onclick=e=>theme==='natsuki'?enterLibrary():burst(e.currentTarget);
 let moved=0;
 addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||!enabled||!$('#trail').checked||e.timeStamp-moved<30||$('dialog[open]'))return;
   moved=e.timeStamp;
-  wisps.push({x:e.clientX,y:e.clientY,r:random(2,7),vx:random(-14,14),vy:random(15,44),life:440,end:performance.now()+440,color:theme==='regulus'?(Math.random()<.5?'#8ddaff':'#fff'):theme==='diavolo'?'#ffce82':Math.random()<.5?'#ffb2cd':'#fff7ff'});
+  wisps.push({x:e.clientX,y:e.clientY,r:random(2,7),vx:random(-14,14),vy:random(15,44),life:440,end:performance.now()+440,color:theme==='echidna'?'#e9fff6':theme==='regulus'?(Math.random()<.5?'#8ddaff':'#fff'):theme==='diavolo'?'#ffce82':Math.random()<.5?'#ffb2cd':'#fff7ff'});
   if(wisps.length===1)render(performance.now());
 });
 size();
