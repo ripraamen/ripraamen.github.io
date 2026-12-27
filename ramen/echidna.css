@@ -58,11 +58,8 @@ body.echidna{--line:#ecf8ff40;--muted:#e1e7e9;--pink:#d3f7e9;color:#fbfcff}
   box-shadow:0 0 0 1px #c3eed8a3,0 0 14px #61e9a829;transition:transform .35s var(--ease);
 }
 #club:hover .book-icon{transform:rotate(-8deg) scale(1.1)}
-.echidna .sticker{width:clamp(75px,8vw,138px);max-width:14svh;filter:drop-shadow(0 5px 10px #05071077)}
-.echidna .chibi{
-  aspect-ratio:620/1024;background:url(echidna-profile.png) 98.47% center/247.74% 100% no-repeat;
-  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 74%,8% 61%,8% 31%,0 26%);
-}
+.echidna .sticker{width:clamp(110px,11.6vw,198px);max-width:20svh;filter:drop-shadow(0 5px 10px #05071077)}
+.echidna .chibi{aspect-ratio:1164/1351;background:url(echidna-sticker.webp) center/contain no-repeat}
 .echidna .player .seat{
   width:calc(var(--seat-width) * 1.2);aspect-ratio:22/31;transform:translate(-26%,-75%);
   background:url(tea-sip.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px #0005);
@@ -87,11 +84,11 @@ body.echidna{--line:#ecf8ff40;--muted:#e1e7e9;--pink:#d3f7e9;color:#fbfcff}
 .echidna dialog::backdrop{background:#0f1016a9}
 @media(max-width:999px){
   #archive{width:max(510px,85vw);left:77%;top:17%}
-  .echidna #natsuki:not([hidden]) ~ .sticker{width:54px}
+  .echidna #natsuki:not([hidden]) ~ .sticker{width:77px}
   .echidna main:has(#natsuki:not([hidden])){padding-top:calc(72px + env(safe-area-inset-top))}
 }
 @media(max-width:535px){
-  .echidna #natsuki:not([hidden]) ~ .sticker{width:43px}
+  .echidna #natsuki:not([hidden]) ~ .sticker{width:61px}
   .book-icon{width:33px}
   .echidna #series{font-size:clamp(.625rem,2.82vw,.72rem)}
 }
