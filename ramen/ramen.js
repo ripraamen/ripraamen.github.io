@@ -226,7 +226,7 @@ const profiles={
     quote:'나한테 잘난 척하지 마',falling:'ice crystals',speed:'Crystal',track:regulusTrack
   },
   echidna:{
-    title:'ramen ⋆ Echidna',colour:'#17181c',icon:'grimoire.svg',portrait:'Echidna',
+    title:'ramen ⋆ Echidna',colour:'#17181c',icon:'grimoire.svg?v=mono',portrait:'Echidna',
     character:'echidna witch of greed',series:'Re:Zero − Starting Life in Another World',sticker:'Echidna',
     quote:'당신은 언제나 사랑받을 거예요',falling:'pages & butterflies',speed:'Page',track:echidnaTrack
   }
@@ -417,8 +417,8 @@ function finishScene(keepTail=false){
 }
 soundtrack.addEventListener('ended',()=>finishScene());
 club.onclick=()=>{
+  if(scene||reaction.open||frostScene||bookScene)return;
   if(theme!=='natsuki'){stopSoundtrack();setProfile('natsuki');return}
-  if(scene||reaction.open)return;
   loadDiavolo();
   reaction.dataset.stage='natsuki';
   club.setAttribute('aria-expanded','true');
@@ -656,7 +656,7 @@ function renderFrost(now){
     arrival.hidden=true;
     revealIce();
     // Continue the same reversed take on the side of the page while the ice
-    // clears, so the outgoing Natsuki frame never shows through a crack.
+    // clears, so the previous character never shows through a crack.
     const canvas=$('#natsuki canvas'),side=canvas.getContext('2d');
     if(s.sideFrame!==frame){
       const ready=regFrame(side,true,frame);
@@ -673,7 +673,8 @@ function renderFrost(now){
   s.raf=requestAnimationFrame(renderFrost);
 }
 function enterRegulus(){
-  if(frost.open||frostScene||scene||theme!=='natsuki')return;
+  if(theme==='regulus'||frostScene||scene||bookScene||$('dialog[open]'))return;
+  endReaction();
   loadRegulus();
   warmTrack(regulusTrack);
   stopSoundtrack();
@@ -695,8 +696,9 @@ intro.addEventListener('ended',()=>{if(frostScene)finishFrost()});
 // The white flash between the two takes in Echidna-White is omitted.
 const library=$('#library'),witch=$('#witch'),greetingLine=$('#greetingLine');
 const turn=$('#turn'),oldPage=$('#oldPage'),paper=$('#paper');
+const pageInk=$('#pageInk'),crease=$('#crease');
 const blushAt=2.58,greetingLength=4.441;
-let bookScene=null,echidnaSheets,pageRoot;
+let bookScene=null,echidnaSheets,pageRoot,inkRoot;
 function loadEchidna(){
   return echidnaSheets??={calm:sheet('echidna-idle.webp'),mad:sheet('echidna-blush.webp')};
 }
@@ -710,38 +712,50 @@ function paintEchidna(canvas,blush,step){
   return ready;
 }
 
-// Isolate the outgoing page from the new theme's styles and event handlers.
-// Copy the current canvas pixels and particle positions, never the audio.
+// Keep both faces of the turning sheet independent of the live page. One
+// shows the outgoing site, the other lets its ink show through in reverse.
 function preparePage(){
   if(pageRoot)return;
   pageRoot=oldPage.attachShadow({mode:'closed'});
-  for(const css of $$('link[rel=stylesheet]'))pageRoot.append(css.cloneNode());
+  inkRoot=pageInk.attachShadow({mode:'closed'});
+  for(const css of $$('link[rel=stylesheet]')){
+    pageRoot.append(css.cloneNode());
+    inkRoot.append(css.cloneNode());
+  }
 }
-function capturePage(){
+function capturePage(root,back=false){
   const copy=document.createElement('body');
   copy.inert=true;
+  copy.className=document.body.className;
   copy.style.cssText='position:absolute;left:0;width:100%;top:'+(-window.scrollY)+'px';
-  for(const el of $$('.defs,.sky,#ambience,#petalField,main,.player')){
+  const layers=back?'.defs,main,.player':'.defs,.sky,#ambience,#petalField,main,.player';
+  for(const el of $$(layers)){
     const clone=el.cloneNode(false);
     for(const child of el.children)if(child.tagName!=='AUDIO')clone.append(child.cloneNode(true));
     copy.append(clone);
   }
-  const originals=$$('#ambience,main canvas,.player canvas');
+  const originals=$$(back?'main canvas,.player canvas':'#ambience,main canvas,.player canvas');
   copy.querySelectorAll('canvas').forEach((canvas,i)=>{
     const original=originals[i];
     if(original.width&&original.height&&!original.hidden)canvas.getContext('2d').drawImage(original,0,0);
   });
-  const particles=$$('#petalField i');
-  copy.querySelectorAll('#petalField i').forEach((p,i)=>{
-    p.style.transform=getComputedStyle(particles[i]).transform;
-  });
-  pageRoot.append(copy);
+  if(!back){
+    const moving='#petalField i,#backgroundClock .hand,#lionHeart>div,#archive .aura,#archive .wings,#archive .tome i';
+    const originals=$$(moving);
+    copy.querySelectorAll(moving).forEach((el,i)=>{
+      const pose=getComputedStyle(originals[i]);
+      el.style.transform=pose.transform;
+      el.style.opacity=pose.opacity;
+    });
+  }
+  root.append(copy);
   return copy;
 }
 function closeBook(){
   if(!bookScene)return;
   cancelAnimationFrame(bookScene.raf);
   bookScene.copy?.remove();
+  bookScene.ink?.remove();
   bookScene=null;
   greeting.pause();
   turn.hidden=true;
@@ -749,22 +763,31 @@ function closeBook(){
   if(library.open)library.close();
   if(theme==='echidna')$('#natsukiHead').focus({preventScroll:true});
 }
+function positionFold(p){
+  // The right corner lifts first. Reflect the lifted area across the
+  // line x = top + slope*y, shortening it as the page bows toward us.
+  const w=turn.clientWidth||innerWidth,h=turn.clientHeight||innerHeight;
+  const curl=Math.sin(Math.PI*p),middle=w*(1-p);
+  const slope=Math.min(.34,.49*w/h)*curl*Math.cos(2.35*p);
+  const top=middle-slope*h/2,bottom=middle+slope*h/2;
+  const bend=1-.28*curl,m=(1+bend)/(1+slope*slope);
+  const upper=top+'px 0',lower=bottom+'px 100%';
+  oldPage.style.clipPath='polygon(0 0,'+upper+','+lower+',0 100%)';
+  paper.style.clipPath='polygon('+upper+',100% 0,100% 100%,'+lower+')';
+  const matrix=[1-m,m*slope,m*slope,1-m*slope*slope,m*top,-m*top*slope];
+  paper.style.transform='matrix('+matrix.join(',')+')';
+  const normal=Math.hypot(1,slope);
+  paper.style.setProperty('--angle',(Math.PI/2-Math.atan(slope))+'rad');
+  paper.style.setProperty('--fold',Math.max(top,bottom)/normal+'px');
+  paper.style.setProperty('--radius',Math.max(8,Math.min(w*.25,295)*curl)+'px');
+  crease.style.transform='translateX('+middle+'px) skewX('+Math.atan(slope)+'rad)';
+  crease.style.opacity=Math.min(1,curl*5);
+}
 function foldPage(s,now){
   const progress=unit((now-s.turnStart)/(s.subtle?380:1580));
   const p=ease(0,1,progress);
-  if(s.subtle){
-    oldPage.style.opacity=1-p;
-  }else{
-    // The moving crease runs from the top right to the bottom left.
-    // Its width grows as the page lifts and narrows as the leaf settles.
-    const lift=Math.sin(p*Math.PI),x=innerWidth*(1-p);
-    const lean=Math.min(innerHeight*.095,innerWidth*.13)*lift;
-    const width=Math.min(450,innerWidth*.28)*lift;
-    oldPage.style.clipPath='polygon(0 0,'+(x-lean)+'px 0,'+(x+lean)+'px 100%,0 100%)';
-    paper.style.width=width+3+'px';
-    paper.style.transform='translateX('+(x-2)+'px) skewX('+Math.atan(2*lean/innerHeight)+'rad)';
-    paper.style.opacity=Math.min(1,lift*16);
-  }
+  if(s.subtle)oldPage.style.opacity=1-p;
+  else positionFold(p);
   mixMusic(ease(0,.84,progress));
   if(progress===1)closeBook();
   else s.raf=requestAnimationFrame(t=>foldPage(s,t));
@@ -774,9 +797,10 @@ function turnPage(){
   if(!s||!library.open||s.copy)return;
   cancelAnimationFrame(s.raf);
   greeting.pause();
-  s.copy=capturePage();
+  s.copy=capturePage(pageRoot);
+  if(!s.subtle)s.ink=capturePage(inkRoot,true);
   $('#greeting').hidden=true;
-  paper.hidden=s.subtle;
+  paper.hidden=crease.hidden=s.subtle;
   oldPage.style.opacity=1;
   oldPage.style.clipPath='none';
   turn.hidden=false;
@@ -810,13 +834,17 @@ function narrate(now){
   s.raf=requestAnimationFrame(narrate);
 }
 function enterLibrary(){
-  if(theme!=='natsuki'||bookScene||scene||frostScene||$('dialog[open]'))return;
+  if(bookScene||scene||frostScene||$('dialog[open]'))return;
+  endReaction();
+  stopSoundtrack();
   preparePage();
   loadEchidna();
-  for(const name of ['echidna-profile.png','grimoire.svg','witch-book.svg','witch-aura.svg','witch-mark.svg','stress-relief.jpg','tea-sip.webp'])sheet(name);
-  warmTrack(echidnaTrack);
+  if(theme!=='echidna'){
+    for(const name of ['echidna-profile.png',profiles.echidna.icon,'witch-book.svg','witch-aura.svg','witch-mark.svg','stress-relief.jpg','tea-sip.webp'])sheet(name);
+    warmTrack(echidnaTrack);
+  }
   const now=performance.now();
-  const s=bookScene={start:now,last:now,time:0,subtle:reduce||!enabled};
+  const s=bookScene={start:now,last:now,time:0,subtle:reduce};
   greeting.currentTime=0;
   witch.style.transform='';
   $('#greeting').hidden=false;
@@ -832,12 +860,13 @@ let regStart=0,regRaf=0,regAngry=false,regPrevious=-1;
 function leaveRegulus(){
   cancelAnimationFrame(regRaf);
   intro.pause();reply.pause();
+  // Restore a ducked reply without undoing the fade during a page turn.
+  if(regAngry)mixMusic(1);
   regAngry=false;
   regPrevious=-1;
   regStart=0;
   $('#natsuki').classList.remove('speaking');
   $('#natsuki [role=status]').textContent='';
-  mixMusic(1);
 }
 function reactRegulus(){
   if(regAngry||frost.open||theme!=='regulus')return;
@@ -938,7 +967,7 @@ function setupVoicedFigure(figure,canvas,speech,name,voice,paint,text,duration){
     previous=undefined;
     canvas.classList.remove('waiting','angry','blush');
   }
-  return {draw,react,leave};
+  return {draw,react,leave,finish,reacting:()=>!!line};
 }
 
 // The 30 fps clip changes expression at frame 119. The red flash belongs
@@ -1023,17 +1052,22 @@ function setupNatsuki(){
     head.disabled=!mad.complete||!mad.naturalWidth;
     draw();
   }
+  function endReaction(){
+    // Cancel the outgoing line before playing another character's entrance.
+    if(voiced[theme])voiced[theme].finish();
+    else if(theme==='regulus')leaveRegulus();
+    else if(angry)reset(performance.now());
+    refreshFigure();
+  }
   head.onclick=()=>{
-    if(figure.hidden||frost.open||scene||library.open)return;
-    if(voiced[theme]){voiced[theme].react();return}
+    if(figure.hidden||frostScene||scene||bookScene||$('dialog[open]'))return;
     if(theme==='regulus'){reactRegulus();return}
     loadRegulus();
-    // Check elapsed time too, in case the last frame was delayed.
-    if(angry&&performance.now()-started<madFrames*1000/fps){
-      reset(performance.now());
-      enterRegulus();
-      return;
-    }
+    // A second tap during the reaction opens the frost scene. The same
+    // click path handles a mouse, touchscreen, and keyboard activation.
+    const reacting=voiced[theme]?.reacting()??(angry&&performance.now()-started<madFrames*1000/fps);
+    if(reacting){enterRegulus();return}
+    if(voiced[theme]){voiced[theme].react();return}
     angry=true;
     previous=undefined;
     started=performance.now();
@@ -1046,7 +1080,7 @@ function setupNatsuki(){
   idle.src='natsuki-idle.webp?v=2';
   mad.src='natsuki-mad.webp?v=2';
   mad.decode?.().catch(()=>{});
-  return refreshFigure;
+  return {refreshFigure,endReaction};
 }
 
 // Pointer and heart effects.
@@ -1057,7 +1091,7 @@ let w=0,h=0,wisps=[],last=0,loopId=0;
 const settings=['petals','stars','trail','showSticker'];
 // Start every theme with motion on. Changes in fx apply until the next page load.
 let enabled=true;
-const refreshNatsuki=setupNatsuki();
+const {refreshFigure:refreshNatsuki,endReaction}=setupNatsuki();
 const petalSpeed=$('#petalSpeed'),petalToggle=$('#petals');
 const flakes=[],glints=[];
 petalSpeed.value='1.65'; // Fast
@@ -1410,7 +1444,7 @@ function render(now){
 function burst(el){
   const b=el.getBoundingClientRect();
   if(reduce){toast(theme==='diavolo'||theme==='echidna'?'✦':'♡');return}
-  const palette=theme==='echidna'?['#baf4db','#fff']:theme==='regulus'?['#9ddaFF','#fff']:theme==='diavolo'?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
+  const palette=theme==='echidna'?['#bcbcbc','#fff']:theme==='regulus'?['#9ddaFF','#fff']:theme==='diavolo'?['#ffe4a8','#ffb350']:['#ff86b3','#ffe6f2'];
   for(let i=0;i<13;i++){
     const life=random(650,1350);
     wisps.push({heart:true,x:b.x+b.width/2,y:b.y+b.height/2,r:random(3,10),vx:random(-120,120),vy:random(-190,-55),life,end:performance.now()+life,color:palette[i%2]});
@@ -1419,9 +1453,9 @@ function burst(el){
 }
 $('#heart').onclick=e=>burst(e.currentTarget);
 for(const event of ['pointerenter','focus']){
-  $('.sticker').addEventListener(event,()=>{if(theme==='natsuki')loadEchidna()});
+  $('.sticker').addEventListener(event,loadEchidna);
 }
-$('.sticker').onclick=e=>theme==='natsuki'?enterLibrary():burst(e.currentTarget);
+$('.sticker').onclick=enterLibrary;
 let moved=0;
 addEventListener('pointermove',e=>{
   if(e.pointerType==='touch'||!enabled||!$('#trail').checked||e.timeStamp-moved<30||$('dialog[open]'))return;

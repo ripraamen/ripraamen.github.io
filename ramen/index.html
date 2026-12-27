@@ -21,8 +21,8 @@
 <link rel="stylesheet" href="regulus.css?v=seat1">
 <link rel="preload" as="image" href="echidna-poses.webp" fetchpriority="low">
 <link rel="preload" as="image" href="echidna-sticker.webp" fetchpriority="low">
-<link rel="stylesheet" href="echidna.css?v=book2">
-<script src="ramen.js?v=book1" defer></script>
+<link rel="stylesheet" href="echidna.css?v=flip3">
+<script src="ramen.js?v=flip3" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -30,7 +30,7 @@
 <symbol id="i-book" viewBox="0 0 32 32">
   <path fill="currentColor" stroke="none" d="M1 8v17q8-2 15 2 7-4 15-2V8l-2 .2v14.4Q22 21 16 25 10 21 3 22.6V8.2Z"/>
   <path fill="currentColor" stroke="none" d="M4.6 5q5-1 10.5 2.3v15.3Q9 19.6 4.6 21Zm22.8 0q-5-1-10.5 2.3v15.3Q23 19.6 27.4 21Z"/>
-  <path stroke="none" fill="#175942" d="M20 6.2v9l2-2.1 2 1.4V5Z"/>
+  <path stroke="none" fill="#161616" d="M20 6.2v9l2-2.1 2 1.4V5Z"/>
 </symbol>
 <symbol id="i-ring" viewBox="0 0 30 32">
   <circle cx="15" cy="19.5" r="10.1" stroke="#ffdc86" stroke-width="3.5"/>
@@ -114,7 +114,7 @@
           <img src="logo.png" alt="Doki Doki Literature Club!" width="38" height="38">
           <span class="diavolo-icon" role="img" aria-label="Diavolo portrait" hidden></span>
           <span class="ice-icon" role="img" aria-label="Lion’s Heart" hidden></span>
-          <span class="book-icon" role="img" aria-label="Green book" hidden></span>
+          <span class="book-icon" role="img" aria-label="Black and white book" hidden></span>
           <span><b id="character">natsuki-chan</b><span id="series">doki doki Literacy Club</span></span>
         </button>
         <span lang="ko" class="quote">"내가 너라면," 넌 절대 내가 될 수 없어.</span>
@@ -135,7 +135,7 @@
     <div class="equalizer" aria-hidden="true"></div>
   </div>
   <button class="exit square" hidden><svg><use href="#i-back"/></svg>back to profile</button>
-<button class="sticker" aria-label="Natsuki sticker" title="Natsuki-chan"><span class="chibi" role="img" aria-label="Natsuki chibi sticker"></span><svg><use href="#i-heart"/></svg></button>
+<button class="sticker" aria-label="Natsuki sticker" title="Natsuki-chan" aria-haspopup="dialog"><span class="chibi" role="img" aria-label="Natsuki chibi sticker"></span><svg><use href="#i-heart"/></svg></button>
 </main>
 <section class="glass player" aria-label="Music player">
   <span class="seat" aria-hidden="true">
@@ -188,7 +188,8 @@
 <dialog id="library" aria-label="Echidna, Witch of Greed">
   <div id="turn" aria-hidden="true" hidden>
     <div id="oldPage"></div>
-    <div id="paper"><i></i></div>
+    <div id="paper"><div id="pageInk"></div></div>
+    <div id="crease"></div>
   </div>
   <div id="greeting">
     <p id="greetingLine" aria-live="polite"></p>
